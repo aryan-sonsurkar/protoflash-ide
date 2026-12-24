@@ -93,6 +93,8 @@ check('capability grants updater:default', read('src-tauri/capabilities/default.
 
 // --- Logo ---
 check('updater endpoint is GitHub Releases latest.json', updater?.endpoints?.[0] === 'https://github.com/aryan-sonsurkar/protoflash-ide/releases/latest/download/latest.json');
+const tauriConfJson = read('src-tauri/tauri.conf.json');
+check('bundle.createUpdaterArtifacts enabled (signatures generated)', tauriConfJson.includes('"createUpdaterArtifacts": true'));
 check('release workflow exists with tauri-action + secrets', exists('.github/workflows/release.yml') && read('.github/workflows/release.yml').includes('tauri-apps/tauri-action@v0') && read('.github/workflows/release.yml').includes('TAURI_SIGNING_PRIVATE_KEY') && read('.github/workflows/release.yml').includes('includeUpdaterJson: true'));
 check('logo.svg asset exists', exists('src/assets/logo.svg'));
 check('BrandMark imports logo.svg', read('src/components/BrandMark.tsx').includes("from '../assets/logo.svg'") || read('src/components/BrandMark.tsx').includes('logo.svg'));
