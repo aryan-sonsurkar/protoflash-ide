@@ -1,0 +1,53 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ProtoFlash logo">
+  <defs>
+    <linearGradient id="pfBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#111A2E"/>
+      <stop offset="1" stop-color="#070D18"/>
+    </linearGradient>
+    <linearGradient id="pfWhite" x1="120" y1="110" x2="470" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#C9D4E3"/>
+    </linearGradient>
+    <linearGradient id="pfBolt" x1="210" y1="110" x2="370" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFC53D"/>
+      <stop offset="0.55" stop-color="#FF8A00"/>
+      <stop offset="1" stop-color="#FF6A00"/>
+    </linearGradient>
+    <filter id="pfGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14" result="blur"/>
+      <feFlood flood-color="#FF7A00" flood-opacity="0.55"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#pfBg)"/>
+
+  <!-- Circuit traces entering the P from the left -->
+  <g stroke="#E8EEF6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M78 176 H188 L226 208 H318"/>
+    <path d="M52 238 H206 L244 270 H318"/>
+    <path d="M66 302 H196 L232 334 H286"/>
+  </g>
+  <g fill="none" stroke="#E8EEF6" stroke-width="9">
+    <circle cx="74" cy="176" r="17"/>
+    <circle cx="48" cy="238" r="17"/>
+    <circle cx="62" cy="302" r="17"/>
+  </g>
+  <g fill="#E8EEF6">
+    <circle cx="74" cy="176" r="5"/>
+    <circle cx="48" cy="238" r="5"/>
+    <circle cx="62" cy="302" r="5"/>
+  </g>
+
+  <!-- Stylized P: top bar + bowl -->
+  <path d="M196 118 H398 a64 64 0 0 1 64 64 v10 a64 64 0 0 1 -64 64 H298 L252 118 Z" fill="url(#pfWhite)"/>
+  <!-- P counter (cut-out) -->
+  <path d="M330 172 H392 a18 18 0 0 1 18 18 v2 a18 18 0 0 1 -18 18 H330 Z" fill="#0B1220"/>
+
+  <!-- P diagonal slash leg -->
+  <path d="M238 292 H322 L262 438 H168 Z" fill="url(#pfWhite)"/>
+
+  <!-- Lightning bolt -->
+  <path filter="url(#pfGlow)" d="M344 104 L232 272 H288 L238 420 L392 232 H330 L380 150 Z" fill="url(#pfBolt)"/>
+</svg>
