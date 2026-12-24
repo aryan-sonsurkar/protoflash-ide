@@ -277,7 +277,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className="text-input"
             value={updaterEndpoint}
             onChange={(e) => setUpdaterEndpoint(e.target.value)}
-            placeholder="https://updates.example.com/protoflash/latest.json"
+            placeholder="https://github.com/aryan-sonsurkar/protoflash-ide/releases/latest/download/latest.json"
             aria-label="Updater Manifest URL"
           />
             </>

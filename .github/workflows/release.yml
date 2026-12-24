@@ -1,0 +1,65 @@
+name: Release
+
+# Ship a signed Windows release + auto-updates with no domain/web hosting:
+#   1. Bump "version" in src-tauri/tauri.conf.json (e.g. 0.1.1 -> 0.1.2)
+#      and APP_VERSION in src/services/updaterBridge.ts to match.
+#   2. Commit, then:  git tag v0.1.2 && git push --tags
+# This workflow builds + signs the NSIS installer, publishes a GitHub
+# Release, and uploads latest.json + .sig alongside the installer so the
+# in-app updater endpoint
+#   https://github.com/aryan-sonsurkar/protoflash-ide/releases/latest/download/latest.json
+# always resolves to the newest release.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create (e.g. v0.1.2) — must match version in tauri.conf.json'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build, sign and publish release (Tauri Action)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Repo secrets (Settings -> Secrets and variables -> Actions):
+          #   TAURI_SIGNING_PRIVATE_KEY          = full contents of protoflash-updater.key
+          #   TAURI_SIGNING_PRIVATE_KEY_PASSWORD = password for that key
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.tag }}
+          releaseName: 'ProtoFlash IDE ${{ startsWith(github.ref, ''refs/tags/'') && github.ref_name || inputs.tag }}'
+          releaseBody: |
+            ProtoFlash IDE release. Download the NSIS setup exe to install.
+            The in-app updater reads latest.json from this release automatically.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: --bundles nsis

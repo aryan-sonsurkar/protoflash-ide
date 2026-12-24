@@ -6,25 +6,26 @@ import type { AppUpdateInfo } from '../types/ide';
  * Tauri auto-updater bridge.
  *
  * The Rust updater plugin reads its endpoints/pubkey from
- * `src-tauri/tauri.conf.json` (`plugins.updater`). The manifest URL shown
- * here is driven by, in priority order:
+ * `src-tauri/tauri.conf.json` (`plugins.updater`). Updates are served from
+ * GitHub Releases — `releases/latest/download/latest.json` on
+ * `aryan-sonsurkar/protoflash-ide`, published by
+ * `.github/workflows/release.yml` (tauri-action with repo-secret signing
+ * keys) — so no custom domain or web hosting is needed. The manifest URL
+ * shown here is driven by, in priority order:
  *   1. the Settings override (`protoflash_updater_endpoint`, localStorage)
  *   2. build-time env `VITE_UPDATER_ENDPOINT`
- *   3. the placeholder default below
- * so the custom release domain can be swapped later without editing app
- * code — just update the env/config value (and the matching
- * `plugins.updater.endpoints` entry in tauri.conf.json).
+ *   3. the GitHub Releases default below
  *
- * Release signing keys are NOT handled here: generate them once with
- * `npx tauri signer generate`, put the public key in tauri.conf.json
- * (`plugins.updater.pubkey`), and keep the private key in the
- * `TAURI_SIGNING_PRIVATE_KEY` env var at release-build time only.
+ * Release signing keys are NOT handled here: the public key is embedded in
+ * tauri.conf.json, and the private key (`TAURI_SIGNING_PRIVATE_KEY` +
+ * `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) exists only as GitHub repo secrets
+ * used by the release workflow. Never commit the private key.
  */
 
 export const UPDATER_ENDPOINT_STORAGE_KEY = 'protoflash_updater_endpoint';
 export const DEFAULT_UPDATER_ENDPOINT =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_UPDATER_ENDPOINT) ||
-  'https://updates.example.com/protoflash/latest.json';
+  'https://github.com/aryan-sonsurkar/protoflash-ide/releases/latest/download/latest.json';
 
 export const APP_VERSION = '0.1.1';
 
