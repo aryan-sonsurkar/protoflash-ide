@@ -99,6 +99,23 @@ check('release workflow exists with tauri-action + secrets', exists('.github/wor
 check('logo.svg asset exists', exists('src/assets/logo.svg'));
 check('BrandMark imports logo.svg', read('src/components/BrandMark.tsx').includes("from '../assets/logo.svg'") || read('src/components/BrandMark.tsx').includes('logo.svg'));
 
+// --- Library bundle (offline compile support) ---
+const expectedLibraryFolders = [
+  'Adafruit_GFX_Library',   // <Adafruit_GFX.h>
+  'Adafruit_SSD1306',       // <Adafruit_SSD1306.h>
+  'DHT_sensor_library',     // <DHT.h>
+  'Adafruit_Unified_Sensor',// dependency of DHT
+  'ESP32Servo',             // <ESP32Servo.h> on ESP32/XIAO
+];
+for (const folder of expectedLibraryFolders) {
+  check(`bundled library ${folder} present`, exists(`src-tauri/resources/libraries/${folder}`));
+}
+check('library bundle script exists', exists('scripts/bundle-libraries.ps1'));
+check('release workflow stages the library bundle', read('.github/workflows/release.yml').includes('bundle-libraries.ps1'));
+check('tauri.conf.json bundles libraries resource', read('src-tauri/tauri.conf.json').includes('"resources/libraries/*"'));
+const cliMod = read('src-tauri/src/cli/mod.rs');
+check('compile passes bundled libraries via --libraries', cliMod.includes('--libraries'));
+
 // --- Leftover domains / payments ---
 const srcFiles = walk(path.join(root, 'src'), ['.ts', '.tsx']);
 let dirty = [];

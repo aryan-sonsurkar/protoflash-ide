@@ -15,6 +15,11 @@ dist-ssr
 # Tauri / Rust build output
 src-tauri/target/
 
+# Bundled Arduino libraries (installed by scripts/bundle-libraries.ps1)
+# Only .gitkeep is committed; libraries are shipped via the Tauri bundle.
+src-tauri/resources/libraries/*
+!src-tauri/resources/libraries/.gitkeep
+
 # Local OTA hardware-test assets (contains test tokens; not shipped)
 ota-test/
 

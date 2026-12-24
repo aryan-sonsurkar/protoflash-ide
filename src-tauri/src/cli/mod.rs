@@ -153,6 +153,64 @@ fn prepare_sketch_dir(code: &str) -> Result<(PathBuf, PathBuf), String> {
     Ok((sketch_dir, build_out_dir))
 }
 
+/// Resolve the directory of libraries bundled with the app (installed by
+/// scripts/bundle-libraries.ps1 and shipped via Tauri bundle.resources).
+/// Returns None when no bundle is present (dev machines / custom CLI paths);
+/// arduino-cli then just uses the user's own sketchbook libraries as usual.
+fn resolve_bundled_libraries(app: &AppHandle) -> Option<PathBuf> {
+    // Packaged app: resources/libraries under the resource dir
+    if let Ok(resource_dir) = app.path().resource_dir() {
+        let candidate = resource_dir.join("resources").join("libraries");
+        if candidate.is_dir() {
+            return Some(candidate);
+        }
+        // Some layouts flatten resources directly into the resource dir
+        let flat = resource_dir.join("libraries");
+        if flat.is_dir() {
+            return Some(flat);
+        }
+    }
+    // Dev checkout: src-tauri/resources/libraries (cwd = src-tauri)
+    let dev = PathBuf::from("resources").join("libraries");
+    if dev.is_dir() {
+        return Some(dev);
+    }
+    // Dev checkout from repo root: src-tauri/resources/libraries
+    let repo_dev = PathBuf::from("src-tauri").join("resources").join("libraries");
+    if repo_dev.is_dir() {
+        return Some(repo_dev);
+    }
+    None
+}
+
+/// Build the CLI compile argument vector. If the app ships bundled libraries
+/// (installed by scripts/bundle-libraries.ps1), pass them via `--libraries`
+/// so the compile step works offline; arduino-cli still resolves the user's
+/// own sketchbook libraries as a fallback.
+fn compile_args<'a>(
+    app: &'a AppHandle,
+    fqbn: &'a str,
+    build_str: &'a str,
+    sketch_str: &'a str,
+) -> Vec<String> {
+    let mut args: Vec<String> = Vec::new();
+    args.push("--fqbn".to_string());
+    args.push(fqbn.to_string());
+    args.push("--output-dir".to_string());
+    args.push(build_str.to_string());
+    if let Some(libs) = resolve_bundled_libraries(app) {
+        args.push("--libraries".to_string());
+        args.push(libs.to_string_lossy().to_string());
+    }
+    args.push(sketch_str.to_string());
+    args
+}
+
+/// Convert a Vec<String> to a &[&str] for passing to run_streaming_command
+fn args_as_str_slice(args: &[String]) -> &[&str] {
+    unsafe { std::mem::transmute(args) }
+}
+
 fn run_streaming_command(
     app: &AppHandle,
     cli_path: &Path,
@@ -335,7 +393,7 @@ pub async fn compile_sketch(
         let code_res = run_streaming_command(
             &app,
             &cli_path,
-            &["compile", "--fqbn", &fqbn, "--output-dir", &build_str, &sketch_str],
+            &args_as_str_slice(&compile_args(&app, &fqbn, &build_str, &sketch_str)),
         );
 
         match code_res {
@@ -426,7 +484,7 @@ pub async fn upload_sketch(
         let compile_res = run_streaming_command(
             &app,
             &cli_path,
-            &["compile", "--fqbn", &fqbn, "--output-dir", &build_str, &sketch_str],
+            &args_as_str_slice(&compile_args(&app, &fqbn, &build_str, &sketch_str)),
         )?;
 
         if compile_res != Some(0) {

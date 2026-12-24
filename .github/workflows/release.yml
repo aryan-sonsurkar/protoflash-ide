@@ -43,6 +43,10 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Stage bundled Arduino libraries (offline compile support)
+        shell: pwsh
+        run: ./scripts/bundle-libraries.ps1
+
       - name: Build, sign and publish release (Tauri Action)
         uses: tauri-apps/tauri-action@v0
         env:
