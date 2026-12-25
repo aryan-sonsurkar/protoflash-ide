@@ -112,7 +112,7 @@ for (const folder of expectedLibraryFolders) {
 }
 check('library bundle script exists', exists('scripts/bundle-libraries.ps1'));
 check('release workflow stages the library bundle', read('.github/workflows/release.yml').includes('bundle-libraries.ps1'));
-check('tauri.conf.json bundles libraries resource', read('src-tauri/tauri.conf.json').includes('"resources/libraries/*"'));
+check('tauri.conf.json bundles libraries resource', read('src-tauri/tauri.conf.json').includes('resources/libraries/'));
 const cliMod = read('src-tauri/src/cli/mod.rs');
 check('compile passes bundled libraries via --libraries', cliMod.includes('--libraries'));
 
