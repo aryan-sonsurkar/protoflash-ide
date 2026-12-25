@@ -27,7 +27,7 @@ export const DEFAULT_UPDATER_ENDPOINT =
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_UPDATER_ENDPOINT) ||
   'https://github.com/aryan-sonsurkar/protoflash-ide/releases/latest/download/latest.json';
 
-export const APP_VERSION = '0.1.1';
+export const APP_VERSION = '0.1.2';
 
 export function resolveUpdaterEndpoint(): string {
   try {
