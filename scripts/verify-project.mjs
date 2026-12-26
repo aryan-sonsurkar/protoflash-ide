@@ -116,6 +116,7 @@ check('tauri.conf.json bundles libraries resource', read('src-tauri/tauri.conf.j
 const cliMod = read('src-tauri/src/cli/mod.rs');
 check('compile passes bundled libraries via --libraries', cliMod.includes('--libraries'));
 check('no unsafe transmute of compile args (Send-to-Board crash fix)', !cliMod.includes('transmute'));
+check('bundled libs only fill gaps in user sketchbook (no duplicate-link)', cliMod.includes('stage_missing_bundled_libs'));
 
 // --- Leftover domains / payments ---
 const srcFiles = walk(path.join(root, 'src'), ['.ts', '.tsx']);

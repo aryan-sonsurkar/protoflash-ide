@@ -73,11 +73,20 @@ export const App: React.FC = () => {
   const [aiOpen, setAiOpen] = useState<boolean>(false);
   const [flashTransport, setFlashTransport] = useState<FlashTransport>('usb');
   const [pipelineBusy, setPipelineBusy] = useState<boolean>(false);
-  const [aiConfig, setAiConfig] = useState<AiAgentConfig>({
-    provider: 'openrouter',
-    baseUrl: AI_PROVIDER_PRESETS.openrouter.defaultBaseUrl,
-    model: AI_PROVIDER_PRESETS.openrouter.defaultModel,
-    apiKey: '',
+  const [aiConfig, setAiConfig] = useState<AiAgentConfig>(() => {
+    const fallback: AiAgentConfig = {
+      provider: 'openrouter',
+      baseUrl: AI_PROVIDER_PRESETS.openrouter.defaultBaseUrl,
+      model: AI_PROVIDER_PRESETS.openrouter.defaultModel,
+      apiKey: '',
+    };
+    try {
+      const raw = localStorage.getItem('protoflash_ai_config');
+      if (raw) return { ...fallback, ...(JSON.parse(raw) as Partial<AiAgentConfig>) };
+    } catch {
+      // corrupted storage - fall through to defaults
+    }
+    return fallback;
   });
   const [otaConfig, setOtaConfig] = useState<OtaConfig>({
     endpoint: 'https://ota-broker.example.com/api/v1',
@@ -85,8 +94,18 @@ export const App: React.FC = () => {
     authToken: '',
     verifySha256: true,
   });
-  // Session-only (never persisted): API key lives in memory for this run.
-  const [xiaozhiConfig, setXiaozhiConfig] = useState<XiaozhiConfig>(EMPTY_XIAOZHI_CONFIG);
+  // Persisted locally (same WebView localStorage as the CLI path) so the
+  // user enters their API key once. Stored plaintext in the app-data
+  // profile - fine on a personal machine, avoid shared lab PCs.
+  const [xiaozhiConfig, setXiaozhiConfig] = useState<XiaozhiConfig>(() => {
+    try {
+      const raw = localStorage.getItem('protoflash_xiaozhi_config');
+      if (raw) return { ...EMPTY_XIAOZHI_CONFIG, ...(JSON.parse(raw) as Partial<XiaozhiConfig>) };
+    } catch {
+      // corrupted storage - fall through to defaults
+    }
+    return EMPTY_XIAOZHI_CONFIG;
+  });
   const [generatedCode, setGeneratedCode] = useState<string>('');
   const [workspaceState, setWorkspaceState] = useState<Record<string, unknown>>(
     STARTER_TEMPLATES[0].workspaceState
@@ -147,6 +166,22 @@ export const App: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('protoflash_cli_path', customCliPath);
   }, [customCliPath]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('protoflash_ai_config', JSON.stringify(aiConfig));
+    } catch {
+      // storage unavailable/full - key stays in memory for this session
+    }
+  }, [aiConfig]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('protoflash_xiaozhi_config', JSON.stringify(xiaozhiConfig));
+    } catch {
+      // storage unavailable/full - key stays in memory for this session
+    }
+  }, [xiaozhiConfig]);
 
   useEffect(() => {
     refreshPorts();

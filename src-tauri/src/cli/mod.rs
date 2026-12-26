@@ -157,17 +157,33 @@ fn prepare_sketch_dir(code: &str) -> Result<(PathBuf, PathBuf), String> {
 /// scripts/bundle-libraries.ps1 and shipped via Tauri bundle.resources).
 /// Returns None when no bundle is present (dev machines / custom CLI paths);
 /// arduino-cli then just uses the user's own sketchbook libraries as usual.
+/// Tauri's resource_dir() yields verbatim paths (`\\?\C:\...`) on Windows.
+/// arduino-cli treats a `\\?\`-prefixed --libraries path as a different
+/// location from the same folder written normally, so its library dedup
+/// fails and both copies get compiled (linker "multiple definition").
+/// Strip the verbatim prefix before handing paths to arduino-cli.
+fn strip_verbatim_prefix(p: &Path) -> PathBuf {
+    let s = p.to_string_lossy();
+    if let Some(rest) = s.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{}", rest));
+    }
+    if let Some(rest) = s.strip_prefix(r"\\?\") {
+        return PathBuf::from(rest);
+    }
+    p.to_path_buf()
+}
+
 fn resolve_bundled_libraries(app: &AppHandle) -> Option<PathBuf> {
     // Packaged app: resources/libraries under the resource dir
     if let Ok(resource_dir) = app.path().resource_dir() {
         let candidate = resource_dir.join("resources").join("libraries");
         if candidate.is_dir() {
-            return Some(candidate);
+            return Some(strip_verbatim_prefix(&candidate));
         }
         // Some layouts flatten resources directly into the resource dir
         let flat = resource_dir.join("libraries");
         if flat.is_dir() {
-            return Some(flat);
+            return Some(strip_verbatim_prefix(&flat));
         }
     }
     // Dev checkout: src-tauri/resources/libraries (cwd = src-tauri)
@@ -183,12 +199,114 @@ fn resolve_bundled_libraries(app: &AppHandle) -> Option<PathBuf> {
     None
 }
 
+/// Candidate sketchbook `libraries` directories of the user. The user's own
+/// installed libraries take priority: bundled copies are only a fallback for
+/// libraries the user does not already have.
+fn sketchbook_library_dirs(cli_path: &Path) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    let push_unique = |dirs: &mut Vec<PathBuf>, p: PathBuf| {
+        let key = p.to_string_lossy().to_ascii_lowercase();
+        if !dirs.iter().any(|d| d.to_string_lossy().to_ascii_lowercase() == key) {
+            dirs.push(p);
+        }
+    };
+    if let Ok(sb) = std::env::var("ARDUINO_SKETCHBOOK_DIR") {
+        if !sb.trim().is_empty() {
+            push_unique(&mut dirs, PathBuf::from(sb.trim()).join("libraries"));
+        }
+    }
+    // arduino-cli's configured user dir (`directories.user` in config dump)
+    if let Ok(out) = Command::new(cli_path).args(["config", "dump"]).output() {
+        let text = String::from_utf8_lossy(&out.stdout);
+        for line in text.lines() {
+            let trimmed = line.trim();
+            if let Some(rest) = trimmed.strip_prefix("user:") {
+                let value = rest.trim().trim_matches('"');
+                if !value.is_empty() {
+                    push_unique(&mut dirs, PathBuf::from(value).join("libraries"));
+                }
+            }
+        }
+    }
+    if let Ok(profile) = std::env::var("USERPROFILE") {
+        let base = PathBuf::from(&profile);
+        push_unique(&mut dirs, base.join("Documents").join("Arduino").join("libraries"));
+        push_unique(
+            &mut dirs,
+            base.join("OneDrive").join("Documents").join("Arduino").join("libraries"),
+        );
+    }
+    dirs
+}
+
+fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let target = dst.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir_all(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Decide which bundled libraries to pass via `--libraries`:
+/// - all bundled libs already in the user's sketchbook -> None (use theirs)
+/// - some missing -> a staged temp dir containing copies of only the missing
+///   ones, so arduino-cli never compiles two copies of the same library
+///   (which fails at link time with "multiple definition")
+/// - no sketchbook detected (fresh machine) -> the bundled dir itself
+fn stage_missing_bundled_libs(app: &AppHandle, cli_path: &Path) -> Option<PathBuf> {
+    let bundled_root = resolve_bundled_libraries(app)?;
+    let bundled_libs: Vec<PathBuf> = fs::read_dir(&bundled_root)
+        .ok()?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    if bundled_libs.is_empty() {
+        return None;
+    }
+    let sketchbook_dirs = sketchbook_library_dirs(cli_path);
+    let missing: Vec<PathBuf> = bundled_libs
+        .iter()
+        .filter(|lib| {
+            let name = lib.file_name().unwrap_or_default();
+            !sketchbook_dirs.iter().any(|d| d.join(&name).is_dir())
+        })
+        .cloned()
+        .collect();
+    if missing.is_empty() {
+        return None;
+    }
+    if !sketchbook_dirs.iter().any(|d| d.is_dir()) {
+        return Some(bundled_root);
+    }
+    let stage = std::env::temp_dir().join("protoflash-bundled-libs");
+    let _ = fs::remove_dir_all(&stage);
+    if fs::create_dir_all(&stage).is_err() {
+        return Some(bundled_root);
+    }
+    for lib in &missing {
+        if let Some(name) = lib.file_name() {
+            if copy_dir_all(lib, &stage.join(name)).is_err() {
+                return Some(bundled_root);
+            }
+        }
+    }
+    Some(stage)
+}
+
 /// Build the CLI compile argument vector. If the app ships bundled libraries
 /// (installed by scripts/bundle-libraries.ps1), pass them via `--libraries`
 /// so the compile step works offline; arduino-cli still resolves the user's
 /// own sketchbook libraries as a fallback.
 fn compile_args<'a>(
     app: &'a AppHandle,
+    cli_path: &Path,
     fqbn: &'a str,
     build_str: &'a str,
     sketch_str: &'a str,
@@ -199,7 +317,7 @@ fn compile_args<'a>(
     args.push(fqbn.to_string());
     args.push("--output-dir".to_string());
     args.push(build_str.to_string());
-    if let Some(libs) = resolve_bundled_libraries(app) {
+    if let Some(libs) = stage_missing_bundled_libs(app, cli_path) {
         args.push("--libraries".to_string());
         args.push(libs.to_string_lossy().to_string());
     }
@@ -386,7 +504,7 @@ pub async fn compile_sketch(
         let sketch_str = sketch_dir.to_string_lossy().to_string();
         let build_str = build_out_dir.to_string_lossy().to_string();
 
-        let cargs = compile_args(&app, &fqbn, &build_str, &sketch_str);
+        let cargs = compile_args(&app, &cli_path, &fqbn, &build_str, &sketch_str);
         let crefs: Vec<&str> = cargs.iter().map(|s| s.as_str()).collect();
         let code_res = run_streaming_command(&app, &cli_path, &crefs);
 
@@ -475,7 +593,7 @@ pub async fn upload_sketch(
         let build_str = build_out_dir.to_string_lossy().to_string();
 
         emit_log(&app, "system", format!("Step 1/2: Compiling for {}...", fqbn));
-        let cargs = compile_args(&app, &fqbn, &build_str, &sketch_str);
+        let cargs = compile_args(&app, &cli_path, &fqbn, &build_str, &sketch_str);
         let crefs: Vec<&str> = cargs.iter().map(|s| s.as_str()).collect();
         let compile_res = run_streaming_command(&app, &cli_path, &crefs)?;
 
