@@ -115,6 +115,7 @@ check('release workflow stages the library bundle', read('.github/workflows/rele
 check('tauri.conf.json bundles libraries resource', read('src-tauri/tauri.conf.json').includes('resources/libraries/'));
 const cliMod = read('src-tauri/src/cli/mod.rs');
 check('compile passes bundled libraries via --libraries', cliMod.includes('--libraries'));
+check('no unsafe transmute of compile args (Send-to-Board crash fix)', !cliMod.includes('transmute'));
 
 // --- Leftover domains / payments ---
 const srcFiles = walk(path.join(root, 'src'), ['.ts', '.tsx']);

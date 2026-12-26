@@ -194,6 +194,7 @@ fn compile_args<'a>(
     sketch_str: &'a str,
 ) -> Vec<String> {
     let mut args: Vec<String> = Vec::new();
+    args.push("compile".to_string());
     args.push("--fqbn".to_string());
     args.push(fqbn.to_string());
     args.push("--output-dir".to_string());
@@ -204,11 +205,6 @@ fn compile_args<'a>(
     }
     args.push(sketch_str.to_string());
     args
-}
-
-/// Convert a Vec<String> to a &[&str] for passing to run_streaming_command
-fn args_as_str_slice(args: &[String]) -> &[&str] {
-    unsafe { std::mem::transmute(args) }
 }
 
 fn run_streaming_command(
@@ -390,11 +386,9 @@ pub async fn compile_sketch(
         let sketch_str = sketch_dir.to_string_lossy().to_string();
         let build_str = build_out_dir.to_string_lossy().to_string();
 
-        let code_res = run_streaming_command(
-            &app,
-            &cli_path,
-            &args_as_str_slice(&compile_args(&app, &fqbn, &build_str, &sketch_str)),
-        );
+        let cargs = compile_args(&app, &fqbn, &build_str, &sketch_str);
+        let crefs: Vec<&str> = cargs.iter().map(|s| s.as_str()).collect();
+        let code_res = run_streaming_command(&app, &cli_path, &crefs);
 
         match code_res {
             Ok(Some(0)) => {
@@ -481,11 +475,9 @@ pub async fn upload_sketch(
         let build_str = build_out_dir.to_string_lossy().to_string();
 
         emit_log(&app, "system", format!("Step 1/2: Compiling for {}...", fqbn));
-        let compile_res = run_streaming_command(
-            &app,
-            &cli_path,
-            &args_as_str_slice(&compile_args(&app, &fqbn, &build_str, &sketch_str)),
-        )?;
+        let cargs = compile_args(&app, &fqbn, &build_str, &sketch_str);
+        let crefs: Vec<&str> = cargs.iter().map(|s| s.as_str()).collect();
+        let compile_res = run_streaming_command(&app, &cli_path, &crefs)?;
 
         if compile_res != Some(0) {
             emit_log(&app, "stderr", "Compilation failed; aborting upload.");
