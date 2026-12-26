@@ -125,16 +125,35 @@ export const App: React.FC = () => {
   const [codePanelWidth, setCodePanelWidth] = useState<number>(400);
   const resizingRef = useRef<boolean>(false);
 
+  // Batch log lines: arduino-cli can emit many lines per second, and a
+  // setState per line re-renders the whole App tree each time. Buffer for
+  // 100ms, then flush once (order preserved, still capped at 500 lines).
+  const consoleBufferRef = useRef<ConsoleLine[]>([]);
+  const consoleTimerRef = useRef<number | null>(null);
   const appendConsole = useCallback((ev: CliLogEvent) => {
-    setConsoleLines((prev) => [
-      ...prev.slice(-499),
-      {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        timestamp: makeTimestamp(),
-        stream: ev.stream,
-        text: ev.line,
-      },
-    ]);
+    consoleBufferRef.current.push({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      timestamp: makeTimestamp(),
+      stream: ev.stream,
+      text: ev.line,
+    });
+    if (consoleTimerRef.current === null) {
+      consoleTimerRef.current = window.setTimeout(() => {
+        consoleTimerRef.current = null;
+        const pending = consoleBufferRef.current;
+        consoleBufferRef.current = [];
+        setConsoleLines((prev) => [...prev, ...pending].slice(-500));
+      }, 100);
+    }
+  }, []);
+
+  const clearConsole = useCallback(() => {
+    consoleBufferRef.current = [];
+    if (consoleTimerRef.current !== null) {
+      window.clearTimeout(consoleTimerRef.current);
+      consoleTimerRef.current = null;
+    }
+    setConsoleLines([]);
   }, []);
 
   const refreshPorts = useCallback(async () => {
@@ -271,7 +290,7 @@ export const App: React.FC = () => {
   const handleCompile = async () => {
     setDrawerTab('console');
     setDrawerCollapsed(false);
-    setConsoleLines([]);
+    clearConsole();
     try {
       await runCompile(
         activeCode,
@@ -290,7 +309,7 @@ export const App: React.FC = () => {
   const handleUpload = async () => {
     setDrawerTab('console');
     setDrawerCollapsed(false);
-    setConsoleLines([]);
+    clearConsole();
 
     if (flashTransport === 'ota') {
       try {
@@ -361,7 +380,7 @@ export const App: React.FC = () => {
   const handleRunAgentOtaPipeline = async (prompt: string) => {
     setDrawerTab('console');
     setDrawerCollapsed(false);
-    setConsoleLines([]);
+    clearConsole();
     setPipelineBusy(true);
     setStatus('Compiling');
 
@@ -624,7 +643,7 @@ export const App: React.FC = () => {
         collapsed={drawerCollapsed}
         onToggleCollapse={() => setDrawerCollapsed((prev) => !prev)}
         consoleLines={consoleLines}
-        onClearConsole={() => setConsoleLines([])}
+        onClearConsole={clearConsole}
         status={status}
         dryRun={dryRun}
         serialOutput={serialOutput}

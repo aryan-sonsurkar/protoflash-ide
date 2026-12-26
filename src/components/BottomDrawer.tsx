@@ -56,13 +56,13 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
 
   useEffect(() => {
     if (!collapsed && autoScroll && activeTab === 'console') {
-      consoleEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      consoleEndRef.current?.scrollIntoView({ behavior: 'auto' });
     }
   }, [consoleLines, collapsed, autoScroll, activeTab]);
 
   useEffect(() => {
     if (!collapsed && autoScroll && activeTab === 'serial') {
-      serialEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      serialEndRef.current?.scrollIntoView({ behavior: 'auto' });
     }
   }, [serialOutput, collapsed, autoScroll, activeTab]);
 
