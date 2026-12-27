@@ -269,7 +269,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   kids and teens.
                 </p>
                 <div className="pf-about-actions">
-                  <div className="pf-version-pill">V 1.1</div>
                   <button
                     type="button"
                     className="pf-update-btn"
