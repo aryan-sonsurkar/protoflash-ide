@@ -6,6 +6,21 @@ use std::process::{Command, Stdio};
 use std::thread;
 use tauri::{AppHandle, Emitter, Manager};
 
+#[cfg(target_os = "windows")]
+const CREATE_NO_WINDOW: u32 = 0x08000000;
+
+/// Build a `Command` that never flashes a Windows console window for CLI
+/// tools (`arduino-cli`, `esptool`, `avrdude`, prebuild `cmd /c` hooks).
+fn hidden_command<S: AsRef<std::ffi::OsStr>>(program: S) -> Command {
+    let mut cmd = Command::new(program);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BoardProfile {
@@ -216,7 +231,7 @@ fn sketchbook_library_dirs(cli_path: &Path) -> Vec<PathBuf> {
         }
     }
     // arduino-cli's configured user dir (`directories.user` in config dump)
-    if let Ok(out) = Command::new(cli_path).args(["config", "dump"]).output() {
+    if let Ok(out) = hidden_command(cli_path).args(["config", "dump"]).output() {
         let text = String::from_utf8_lossy(&out.stdout);
         for line in text.lines() {
             let trimmed = line.trim();
@@ -336,7 +351,7 @@ fn run_streaming_command(
         format!("$ {} {}", cli_path.display(), args.join(" ")),
     );
 
-    let mut cmd = Command::new(cli_path);
+    let mut cmd = hidden_command(cli_path);
     cmd.args(args)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -434,7 +449,7 @@ pub fn get_board_profiles() -> Vec<BoardProfile> {
 pub fn check_cli_status(app: AppHandle, custom_path: Option<String>) -> CliStatus {
     match resolve_arduino_cli(&app, custom_path) {
         Ok(path) => {
-            let output = Command::new(&path).arg("version").output();
+            let output = hidden_command(&path).arg("version").output();
             match output {
                 Ok(out) if out.status.success() => {
                     let version_str = String::from_utf8_lossy(&out.stdout).trim().to_string();
