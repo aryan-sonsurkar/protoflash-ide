@@ -4,7 +4,7 @@ export type ThemeMode = 'dark' | 'light';
 
 export type DrawerTab = 'console' | 'serial';
 
-export type TargetBoard = 'esp32' | 'xiao-esp32' | 'nano' | 'microbit';
+export type TargetBoard = 'esp32' | 'xiao-esp32' | 'uno' | 'nano' | 'microbit';
 
 export type CodeLanguage = 'cpp' | 'python';
 

@@ -1,16 +1,23 @@
 import React, { useState } from 'react';
 import {
-  CheckCircle2,
-  AlertTriangle,
+  Check,
   CloudDownload,
+  Cpu,
   Download,
+  Info,
   Loader2,
-  RefreshCw,
-  TestTube2,
+  Music,
+  Paintbrush,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
-import type { AppUpdateInfo, CliStatus, XiaozhiConfig, XiaozhiTestResult } from '../types/ide';
-import { testXiaozhiConnection } from '../services/xiaozhiBridge';
+import type {
+  AppUpdateInfo,
+  CliStatus,
+  ThemeMode,
+  XiaozhiConfig,
+} from '../types/ide';
 import {
   checkForAppUpdate,
   downloadAndInstallAppUpdate,
@@ -18,9 +25,18 @@ import {
   saveUpdaterEndpoint,
 } from '../services/updaterBridge';
 
+type SettingsTab = 'sounds' | 'theme' | 'board' | 'about';
+
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
+  theme: ThemeMode;
+  onSelectTheme: (theme: ThemeMode) => void;
+  soundVolume: number;
+  onSoundVolumeChange: (volume: number) => void;
+  hasAvailablePort: boolean;
+  selectedBoardName: string;
+  selectedPort: string;
   customCliPath: string;
   onCustomCliPathChange: (path: string) => void;
   cliStatus: CliStatus | null;
@@ -29,50 +45,32 @@ interface SettingsModalProps {
   onToggleDryRun: () => void;
   xiaozhiConfig: XiaozhiConfig;
   onXiaozhiConfigChange: (config: XiaozhiConfig) => void;
+  onPlayClickSound?: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
   onClose,
-  customCliPath,
-  onCustomCliPathChange,
-  cliStatus,
-  onRecheckCli,
-  dryRun,
-  onToggleDryRun,
-  xiaozhiConfig,
-  onXiaozhiConfigChange,
+  theme,
+  onSelectTheme,
+  soundVolume,
+  onSoundVolumeChange,
+  hasAvailablePort,
+  onPlayClickSound,
 }) => {
-  const [xiaozhiBusy, setXiaozhiBusy] = useState(false);
-  const [xiaozhiResult, setXiaozhiResult] = useState<XiaozhiTestResult | null>(null);
-  const [showAdvanced, setShowAdvanced] = useState(false);
-
-  const [updaterEndpoint, setUpdaterEndpoint] = useState<string>(() => resolveUpdaterEndpoint());
+  const [activeTab, setActiveTab] = useState<SettingsTab>('sounds');
   const [updateInfo, setUpdateInfo] = useState<AppUpdateInfo | null>(null);
   const [updateBusy, setUpdateBusy] = useState<'' | 'checking' | 'installing'>('');
 
   if (!open) return null;
 
-  const handleTestXiaozhi = async () => {
-    setXiaozhiBusy(true);
-    setXiaozhiResult(null);
-    try {
-      const res = await testXiaozhiConnection(xiaozhiConfig, dryRun);
-      setXiaozhiResult(res);
-    } catch (err) {
-      setXiaozhiResult({
-        status: 'error',
-        message: `Xiaozhi test failed: ${String(err)}`,
-        httpStatus: null,
-        latencyMs: null,
-      });
-    } finally {
-      setXiaozhiBusy(false);
-    }
+  const handleTabChange = (tab: SettingsTab) => {
+    onPlayClickSound?.();
+    setActiveTab(tab);
   };
 
   const handleCheckUpdates = async () => {
-    saveUpdaterEndpoint(updaterEndpoint);
+    saveUpdaterEndpoint(resolveUpdaterEndpoint());
     setUpdateBusy('checking');
     try {
       setUpdateInfo(await checkForAppUpdate());
@@ -97,274 +95,224 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h2>Settings</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+      <div
+        className="pf-settings-card"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
+      >
+        <div className="pf-settings-header">
+          <h2>SETTINGS</h2>
+          <button
+            type="button"
+            className="pf-settings-close"
+            onClick={() => {
+              onPlayClickSound?.();
+              onClose();
+            }}
+            aria-label="Close settings"
+          >
             <X size={16} />
           </button>
         </div>
 
-        <div className="modal-body">
-          <div className="settings-status-box">
-            {cliStatus?.available ? (
-              <div className="cli-ok">
-                <CheckCircle2 size={18} />
-                <div>
-                  <div className="cli-title">Ready to send programs to your board!</div>
-                  <div className="cli-meta">{cliStatus.version}</div>
-                  <div className="cli-path">{cliStatus.resolvedPath}</div>
+        <div className="pf-settings-layout">
+          <aside className="pf-settings-sidebar">
+            <nav className="pf-settings-nav">
+              <button
+                type="button"
+                className={`pf-settings-nav-btn ${activeTab === 'sounds' ? 'active' : ''}`}
+                onClick={() => handleTabChange('sounds')}
+              >
+                <Music size={15} />
+                <span>SOUNDS</span>
+              </button>
+              <button
+                type="button"
+                className={`pf-settings-nav-btn ${activeTab === 'theme' ? 'active' : ''}`}
+                onClick={() => handleTabChange('theme')}
+              >
+                <Paintbrush size={15} />
+                <span>THEME</span>
+              </button>
+              <button
+                type="button"
+                className={`pf-settings-nav-btn ${activeTab === 'board' ? 'active' : ''}`}
+                onClick={() => handleTabChange('board')}
+              >
+                <Cpu size={15} />
+                <span>BOARD</span>
+              </button>
+              <button
+                type="button"
+                className={`pf-settings-nav-btn ${activeTab === 'about' ? 'active' : ''}`}
+                onClick={() => handleTabChange('about')}
+              >
+                <Info size={15} />
+                <span>ABOUT</span>
+              </button>
+            </nav>
+
+            <div className="pf-settings-gear-deco" aria-hidden="true">
+              <svg width="110" height="110" viewBox="0 0 100 100" fill="none">
+                <path
+                  d="M42 8h16l3 11a31 31 0 0 1 9 4l10-6 11 11-6 10a31 31 0 0 1 4 9l11 3v16l-11 3a31 31 0 0 1-4 9l6 10-11 11-10-6a31 31 0 0 1-9 4l-3 11H42l-3-11a31 31 0 0 1-9-4l-10 6-11-11 6-10a31 31 0 0 1-4-9L0 58V42l11-3a31 31 0 0 1 4-9L9 20l11-11 10 6a31 31 0 0 1 9-4l3-11Z"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                />
+                <circle cx="50" cy="50" r="16" stroke="currentColor" strokeWidth="3.5" />
+              </svg>
+            </div>
+          </aside>
+
+          <section className="pf-settings-panel">
+            {activeTab === 'sounds' && (
+              <div className="pf-settings-tab-content">
+                <h3 className="pf-settings-panel-title">Sound effects</h3>
+                <div className="pf-sound-slider-box">
+                  {soundVolume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    value={soundVolume}
+                    onChange={(e) => onSoundVolumeChange(Number(e.target.value))}
+                    className="pf-range-slider"
+                    aria-label="Sound effects volume"
+                  />
+                </div>
+                <div className="pf-settings-watermark" aria-hidden="true">
+                  <Music size={140} />
                 </div>
               </div>
-            ) : (
-              <div className="cli-warn">
-                <AlertTriangle size={18} />
-                <div>
-                  <div className="cli-title">We can't find the tool that talks to your board</div>
-                  <div className="cli-meta">
-                    {cliStatus?.error ||
-                      'Ask your teacher to set it up, or turn on Practice mode below.'}
+            )}
+
+            {activeTab === 'theme' && (
+              <div className="pf-settings-tab-content">
+                <h3 className="pf-settings-panel-title">Application Theme</h3>
+                <div className="pf-theme-grid">
+                  <button
+                    type="button"
+                    className={`pf-theme-card pf-theme-light ${theme === 'light' ? 'selected' : ''}`}
+                    onClick={() => {
+                      onPlayClickSound?.();
+                      onSelectTheme('light');
+                    }}
+                  >
+                    <div className="pf-theme-card-top">
+                      <span>LIGHT</span>
+                      <span className={`pf-theme-check ${theme === 'light' ? 'checked' : ''}`}>
+                        {theme === 'light' && <Check size={12} />}
+                      </span>
+                    </div>
+                    <svg className="pf-theme-art" viewBox="0 0 140 80" fill="none" aria-hidden="true">
+                      <circle cx="100" cy="48" r="24" fill="#facc15" />
+                      <polygon points="100,12 106,22 94,22" fill="#ec4899" />
+                      <polygon points="72,22 82,27 74,35" fill="#7c3aed" />
+                      <polygon points="62,48 72,43 72,53" fill="#ec4899" />
+                      <polygon points="128,22 120,31 130,36" fill="#7c3aed" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`pf-theme-card pf-theme-dark ${theme === 'dark' ? 'selected' : ''}`}
+                    onClick={() => {
+                      onPlayClickSound?.();
+                      onSelectTheme('dark');
+                    }}
+                  >
+                    <div className="pf-theme-card-top">
+                      <span>DARK</span>
+                      <span className={`pf-theme-check ${theme === 'dark' ? 'checked' : ''}`}>
+                        {theme === 'dark' && <Check size={12} />}
+                      </span>
+                    </div>
+                    <svg className="pf-theme-art" viewBox="0 0 140 80" fill="none" aria-hidden="true">
+                      <path
+                        d="M95 16a24 24 0 1 0 24 40 20 20 0 1 1-24-40Z"
+                        fill="#facc15"
+                      />
+                      <path d="M40 42l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#ec4899" />
+                      <path d="M62 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#7c3aed" />
+                      <path d="M72 60l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#ec4899" />
+                    </svg>
+                  </button>
+                </div>
+                <div className="pf-settings-watermark" aria-hidden="true">
+                  <Paintbrush size={140} />
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'board' && (
+              <div className="pf-settings-tab-content pf-board-tab">
+                <h3 className="pf-settings-panel-title">About Board</h3>
+                <div className="pf-board-hero">
+                  <div className="pf-board-hero-box">
+                    <Cpu size={64} />
+                    <span>
+                      {hasAvailablePort ? 'Connect a Board' : 'No board connected'}
+                    </span>
                   </div>
                 </div>
               </div>
             )}
-          </div>
 
-          <div className="settings-toggle-row">
-            <div className="settings-toggle-info">
-              <div className="settings-toggle-title">
-                <TestTube2 size={15} />
-                <span>Practice mode (no board needed)</span>
-              </div>
-              <div className="settings-toggle-sub">
-                Pretend-play: see how sending works without a real board plugged in.
-              </div>
-            </div>
-            <button
-              type="button"
-              className={`toggle-pill ${dryRun ? 'active' : ''}`}
-              onClick={onToggleDryRun}
-            >
-              {dryRun ? 'ON' : 'OFF'}
-            </button>
-          </div>
-
-          {showAdvanced && (
-            <>
-          <label className="field-label" htmlFor="cli-path-input">
-            Custom <code>arduino-cli</code> Binary Path (optional)
-          </label>
-          <div className="field-row">
-            <input
-              id="cli-path-input"
-              type="text"
-              className="text-input"
-              value={customCliPath}
-              onChange={(e) => onCustomCliPathChange(e.target.value)}
-              placeholder="e.g. C:\tools\arduino-cli\arduino-cli.exe"
-            />
-            <button type="button" className="btn-secondary" onClick={onRecheckCli}>
-              <RefreshCw size={14} />
-              <span>Check again</span>
-            </button>
-          </div>
-            </>
-          )}
-
-          {/* Xiaozhi AI Cloud */}
-          <div className="settings-section-title">Robot helper brain (Xiaozhi) — only if your teacher set it up</div>
-          <p className="simple-hint">
-            This lets your board talk with a friendly AI voice helper. Most students can skip this.
-          </p>
-          {showAdvanced && (
-            <>
-          <label className="field-label" htmlFor="xiaozhi-endpoint-input">
-            Helper address on the internet (starts with https://)
-          </label>
-          <input
-            id="xiaozhi-endpoint-input"
-            type="url"
-            className="text-input"
-            value={xiaozhiConfig.endpoint}
-            onChange={(e) =>
-              onXiaozhiConfigChange({ ...xiaozhiConfig, endpoint: e.target.value })
-            }
-            placeholder="https://api.xiaozhi.me"
-            aria-label="Xiaozhi Endpoint"
-          />
-          <label className="field-label" htmlFor="xiaozhi-agent-input">
-            Agent ID (optional)
-          </label>
-          <input
-            id="xiaozhi-agent-input"
-            type="text"
-            className="text-input"
-            value={xiaozhiConfig.agentId}
-            onChange={(e) =>
-              onXiaozhiConfigChange({ ...xiaozhiConfig, agentId: e.target.value })
-            }
-            placeholder="e.g. xiaozhi-agent-01"
-            aria-label="Xiaozhi Agent ID"
-          />
-            </>
-          )}
-          <label className="field-label" htmlFor="xiaozhi-key-input">
-            Your secret key (only while this app is open — never saved)
-          </label>
-          <div className="field-row">
-            <input
-              id="xiaozhi-key-input"
-              type="password"
-              className="text-input"
-              value={xiaozhiConfig.apiKey}
-              onChange={(e) =>
-                onXiaozhiConfigChange({ ...xiaozhiConfig, apiKey: e.target.value })
-              }
-              placeholder={
-                dryRun
-                  ? 'Mock mode active (API key optional)'
-                  : 'Paste your Xiaozhi API key (this session only)'
-              }
-              aria-label="Xiaozhi API Key"
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={handleTestXiaozhi}
-              disabled={xiaozhiBusy}
-            >
-              {xiaozhiBusy ? <Loader2 size={14} className="spin" /> : <RefreshCw size={14} />}
-              <span>{xiaozhiBusy ? 'Testing...' : 'Test if it works'}</span>
-            </button>
-          </div>
-          {xiaozhiResult && (
-            <div
-              className={
-                xiaozhiResult.status === 'ok'
-                  ? 'cli-ok test-result'
-                  : xiaozhiResult.status === 'unavailable'
-                  ? 'cli-warn test-result'
-                  : 'cli-warn test-result'
-              }
-              role="status"
-            >
-              {xiaozhiResult.status === 'ok' ? (
-                <CheckCircle2 size={16} />
-              ) : (
-                <AlertTriangle size={16} />
-              )}
-              <div className="cli-title">{xiaozhiResult.message}</div>
-            </div>
-          )}
-
-          {/* App Updates (Tauri updater) */}
-          <div className="settings-section-title">
-            <CloudDownload size={14} />
-            <span>New versions of this app</span>
-          </div>
-          <p className="simple-hint">
-            Press the button to see if a newer ProtoFlash is ready. You can ignore this most days.
-          </p>
-          {showAdvanced && (
-            <>
-          <label className="field-label" htmlFor="updater-endpoint-input">
-            Where new versions live (internet address ending in latest.json)
-          </label>
-          <input
-            id="updater-endpoint-input"
-            type="url"
-            className="text-input"
-            value={updaterEndpoint}
-            onChange={(e) => setUpdaterEndpoint(e.target.value)}
-            placeholder="https://github.com/aryan-sonsurkar/protoflash-ide/releases/latest/download/latest.json"
-            aria-label="Updater Manifest URL"
-          />
-            </>
-          )}
-          <div className="field-row">
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={handleCheckUpdates}
-              disabled={updateBusy !== ''}
-            >
-              {updateBusy === 'checking' ? (
-                <Loader2 size={14} className="spin" />
-              ) : (
-                <RefreshCw size={14} />
-              )}
-              <span>{updateBusy === 'checking' ? 'Checking...' : 'Check for a new version'}</span>
-            </button>
-            {updateInfo?.state === 'available' && (
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={handleDownloadUpdate}
-                disabled={updateBusy !== ''}
-              >
-                {updateBusy === 'installing' ? (
-                  <Loader2 size={14} className="spin" />
-                ) : (
-                  <Download size={14} />
+            {activeTab === 'about' && (
+              <div className="pf-settings-tab-content">
+                <h3 className="pf-settings-panel-title">About the App</h3>
+                <p className="pf-about-copy">
+                  This app is built by Protoflash exclusively for their products. The motive of the
+                  app is to provide a fun, simple, and easy coding experience for users, especially
+                  kids and teens.
+                </p>
+                <div className="pf-about-actions">
+                  <div className="pf-version-pill">V 1.1</div>
+                  <button
+                    type="button"
+                    className="pf-update-btn"
+                    onClick={handleCheckUpdates}
+                    disabled={updateBusy !== ''}
+                  >
+                    {updateBusy === 'checking' ? (
+                      <Loader2 size={14} className="spin" />
+                    ) : (
+                      <CloudDownload size={14} />
+                    )}
+                    <span>
+                      {updateBusy === 'checking' ? 'Checking...' : 'Check for Updates'}
+                    </span>
+                  </button>
+                  {updateInfo?.state === 'available' && (
+                    <button
+                      type="button"
+                      className="pf-update-install-btn"
+                      onClick={handleDownloadUpdate}
+                      disabled={updateBusy !== ''}
+                    >
+                      <Download size={14} />
+                      <span>Install v{updateInfo.availableVersion}</span>
+                    </button>
+                  )}
+                </div>
+                {updateInfo && (
+                  <div
+                    className={
+                      updateInfo.state === 'error' ? 'cli-warn test-result' : 'cli-ok test-result'
+                    }
+                    role="status"
+                  >
+                    <div className="cli-title">{updateInfo.message}</div>
+                  </div>
                 )}
-                <span>
-                  {updateBusy === 'installing'
-                    ? `Installing${updateInfo.progressPercent != null ? ` (${updateInfo.progressPercent}%)` : '...'}`
-                    : 'Download & Install'}
-                </span>
-              </button>
+                <div className="pf-settings-watermark" aria-hidden="true">
+                  <div className="pf-about-watermark-i">i</div>
+                </div>
+              </div>
             )}
-          </div>
-          {updateInfo && (
-            <div
-              className={
-                updateInfo.state === 'error'
-                  ? 'cli-warn test-result'
-                  : 'cli-ok test-result'
-              }
-              role="status"
-            >
-              {updateInfo.state === 'error' ? (
-                <AlertTriangle size={16} />
-              ) : (
-                <CheckCircle2 size={16} />
-              )}
-              <div>
-                <div className="cli-title">{updateInfo.message}</div>
-                {updateInfo.releaseNotes && (
-                  <div className="cli-meta">{updateInfo.releaseNotes}</div>
-                )}
-                {updateInfo.state === 'downloading' && updateInfo.progressPercent != null && (
-                  <div className="cli-meta">Downloading… {updateInfo.progressPercent}%</div>
-                )}
-              </div>
-            </div>
-          )}
-
-          <div className="field-row">
-            <button
-              type="button"
-              className="mini-btn"
-              onClick={() => setShowAdvanced((prev) => !prev)}
-              aria-expanded={showAdvanced}
-              title="Show the grown-up settings (teacher only)"
-            >
-              <span>{showAdvanced ? 'Hide advanced settings' : 'Advanced settings (for teachers)'}</span>
-            </button>
-          </div>
-
-          {showAdvanced && (
-          <div className="help-box">
-            <div className="help-title">ESP32 Core Setup (run once in terminal)</div>
-            <pre className="help-pre">
-{`arduino-cli config init
-arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
-arduino-cli core update-index
-arduino-cli core install esp32:esp32`}
-            </pre>
-          </div>
-          )}
+          </section>
         </div>
       </div>
     </div>

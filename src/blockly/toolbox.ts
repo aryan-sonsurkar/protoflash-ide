@@ -88,6 +88,166 @@ const MATH_AND_VARS = [
   },
 ];
 
+export const PICTOBLOX_DEFAULT_CATEGORIES = [
+  {
+    kind: 'category',
+    name: 'Motion',
+    colour: '#4C97FF',
+    contents: [
+      { kind: 'block', type: 'pb_move_steps', inputs: { STEPS: { shadow: { type: 'math_number', fields: { NUM: 10 } } } } },
+      { kind: 'block', type: 'pb_turn_right', inputs: { DEGREES: { shadow: { type: 'math_number', fields: { NUM: 15 } } } } },
+      { kind: 'block', type: 'pb_turn_left', inputs: { DEGREES: { shadow: { type: 'math_number', fields: { NUM: 15 } } } } },
+      {
+        kind: 'block',
+        type: 'pb_goto_xy',
+        inputs: {
+          X: { shadow: { type: 'math_number', fields: { NUM: 0 } } },
+          Y: { shadow: { type: 'math_number', fields: { NUM: 0 } } },
+        },
+      },
+      {
+        kind: 'block',
+        type: 'pb_glide_xy',
+        inputs: {
+          SECS: { shadow: { type: 'math_number', fields: { NUM: 1 } } },
+          X: { shadow: { type: 'math_number', fields: { NUM: 0 } } },
+          Y: { shadow: { type: 'math_number', fields: { NUM: 0 } } },
+        },
+      },
+      { kind: 'block', type: 'pb_point_direction', inputs: { DIRECTION: { shadow: { type: 'math_number', fields: { NUM: 90 } } } } },
+      { kind: 'block', type: 'pb_change_x', inputs: { DX: { shadow: { type: 'math_number', fields: { NUM: 10 } } } } },
+      { kind: 'block', type: 'pb_set_x', inputs: { X: { shadow: { type: 'math_number', fields: { NUM: 0 } } } } },
+      { kind: 'block', type: 'pb_change_y', inputs: { DY: { shadow: { type: 'math_number', fields: { NUM: 10 } } } } },
+      { kind: 'block', type: 'pb_set_y', inputs: { Y: { shadow: { type: 'math_number', fields: { NUM: 0 } } } } },
+      { kind: 'block', type: 'pb_if_on_edge_bounce' },
+      { kind: 'block', type: 'pb_x_position' },
+      { kind: 'block', type: 'pb_y_position' },
+      { kind: 'block', type: 'pb_direction' },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Looks',
+    colour: '#9966FF',
+    contents: [
+      {
+        kind: 'block',
+        type: 'pb_say_for',
+        inputs: {
+          MSG: { shadow: { type: 'text', fields: { TEXT: 'Hello!' } } },
+          SECS: { shadow: { type: 'math_number', fields: { NUM: 2 } } },
+        },
+      },
+      { kind: 'block', type: 'pb_say', inputs: { MSG: { shadow: { type: 'text', fields: { TEXT: 'Hello!' } } } } },
+      { kind: 'block', type: 'pb_show' },
+      { kind: 'block', type: 'pb_hide' },
+      { kind: 'block', type: 'pb_change_size', inputs: { SIZE: { shadow: { type: 'math_number', fields: { NUM: 10 } } } } },
+      { kind: 'block', type: 'pb_set_size', inputs: { SIZE: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Sound',
+    colour: '#CF63CF',
+    contents: [
+      {
+        kind: 'block',
+        type: 'pb_play_tone',
+        inputs: {
+          FREQ: { shadow: { type: 'math_number', fields: { NUM: 440 } } },
+          SECS: { shadow: { type: 'math_number', fields: { NUM: 0.5 } } },
+        },
+      },
+      { kind: 'block', type: 'pb_stop_all_sounds' },
+      { kind: 'block', type: 'pb_set_volume', inputs: { VOL: { shadow: { type: 'math_number', fields: { NUM: 100 } } } } },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Events',
+    colour: '#FFBF00',
+    contents: [
+      { kind: 'block', type: 'pb_when_flag_clicked' },
+      { kind: 'block', type: 'pb_when_key_pressed' },
+      { kind: 'block', type: 'pb_broadcast' },
+      { kind: 'block', type: 'esp32_program' },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Control',
+    colour: '#FFAB19',
+    contents: [
+      { kind: 'block', type: 'pb_wait_secs', inputs: { SECS: { shadow: { type: 'math_number', fields: { NUM: 1 } } } } },
+      {
+        kind: 'block',
+        type: 'controls_repeat_ext',
+        inputs: { TIMES: { shadow: { type: 'math_number', fields: { NUM: 10 } } } },
+      },
+      { kind: 'block', type: 'pb_forever' },
+      { kind: 'block', type: 'controls_if' },
+      { kind: 'block', type: 'pb_wait_until' },
+      { kind: 'block', type: 'controls_whileUntil' },
+      { kind: 'block', type: 'pb_stop' },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Sensing',
+    colour: '#5CB1D6',
+    contents: [
+      { kind: 'block', type: 'pb_ask_and_wait', inputs: { QUESTION: { shadow: { type: 'text', fields: { TEXT: "What's your name?" } } } } },
+      { kind: 'block', type: 'pb_answer' },
+      { kind: 'block', type: 'pb_key_pressed' },
+      { kind: 'block', type: 'pb_timer' },
+      { kind: 'block', type: 'pb_reset_timer' },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Operators',
+    colour: '#59C059',
+    contents: [
+      { kind: 'block', type: 'math_arithmetic' },
+      {
+        kind: 'block',
+        type: 'math_random_int',
+        inputs: {
+          FROM: { shadow: { type: 'math_number', fields: { NUM: 1 } } },
+          TO: { shadow: { type: 'math_number', fields: { NUM: 10 } } },
+        },
+      },
+      { kind: 'block', type: 'logic_compare' },
+      { kind: 'block', type: 'logic_operation' },
+      { kind: 'block', type: 'logic_negate' },
+      { kind: 'block', type: 'text_join' },
+      { kind: 'block', type: 'text_length', inputs: { VALUE: { shadow: { type: 'text', fields: { TEXT: 'apple' } } } } },
+      {
+        kind: 'block',
+        type: 'math_modulo',
+        inputs: {
+          DIVIDEND: { shadow: { type: 'math_number', fields: { NUM: 10 } } },
+          DIVISOR: { shadow: { type: 'math_number', fields: { NUM: 3 } } },
+        },
+      },
+      { kind: 'block', type: 'math_round', inputs: { NUM: { shadow: { type: 'math_number', fields: { NUM: 3.5 } } } } },
+    ],
+  },
+  {
+    kind: 'category',
+    name: 'Variables',
+    colour: '#FF8C1A',
+    custom: 'VARIABLE',
+  },
+  {
+    kind: 'category',
+    name: 'My Blocks',
+    colour: '#FF6680',
+    custom: 'PROCEDURE',
+  },
+  { kind: 'sep' },
+];
+
 export const ESP32_TOOLBOX = {
   kind: 'categoryToolbox',
   contents: [
@@ -356,18 +516,167 @@ export const MICROBIT_TOOLBOX = {
  *  touching the ESP32 toolbox. */
 export const XIAO_ESP32_TOOLBOX = ESP32_TOOLBOX;
 
-export function getToolboxForTarget(board: TargetBoard) {
+export function getBoardExtensionCategory(board: TargetBoard) {
   switch (board) {
+    case 'uno':
+      return {
+        kind: 'category',
+        name: 'Arduino Uno',
+        colour: '#0F766E',
+        contents: [
+          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'nano_led' },
+          { kind: 'block', type: 'nano_buzzer' },
+          { kind: 'block', type: 'nano_pin_mode' },
+          { kind: 'block', type: 'nano_digital_write' },
+          { kind: 'block', type: 'nano_digital_read' },
+          { kind: 'block', type: 'nano_analog_read' },
+          {
+            kind: 'block',
+            type: 'nano_pwm_write',
+            inputs: { VALUE: { shadow: { type: 'math_number', fields: { NUM: 128 } } } },
+          },
+        ],
+      };
     case 'nano':
-      return NANO_TOOLBOX;
+      return {
+        kind: 'category',
+        name: 'Arduino Nano',
+        colour: '#1D4ED8',
+        contents: [
+          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'nano_led' },
+          { kind: 'block', type: 'nano_buzzer' },
+          { kind: 'block', type: 'nano_pin_mode' },
+          { kind: 'block', type: 'nano_digital_write' },
+          { kind: 'block', type: 'nano_digital_read' },
+          { kind: 'block', type: 'nano_analog_read' },
+          {
+            kind: 'block',
+            type: 'nano_pwm_write',
+            inputs: { VALUE: { shadow: { type: 'math_number', fields: { NUM: 128 } } } },
+          },
+        ],
+      };
     case 'microbit':
-      return MICROBIT_TOOLBOX;
+      return {
+        kind: 'category',
+        name: 'micro:bit',
+        colour: '#6D28D9',
+        contents: [
+          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'microbit_show_icon' },
+          {
+            kind: 'block',
+            type: 'microbit_show_text',
+            inputs: { TEXT: { shadow: { type: 'text', fields: { TEXT: 'Hi!' } } } },
+          },
+          {
+            kind: 'block',
+            type: 'microbit_show_number',
+            inputs: { NUM: { shadow: { type: 'math_number', fields: { NUM: 0 } } } },
+          },
+          { kind: 'block', type: 'microbit_clear_display' },
+          { kind: 'block', type: 'microbit_button_pressed' },
+          { kind: 'block', type: 'microbit_pin_read_digital' },
+          { kind: 'block', type: 'microbit_pin_write_digital' },
+        ],
+      };
     case 'xiao-esp32':
-      return XIAO_ESP32_TOOLBOX;
+      return {
+        kind: 'category',
+        name: 'XIAO ESP32',
+        colour: '#EA580C',
+        contents: [
+          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'esp32_pin_mode' },
+          { kind: 'block', type: 'esp32_digital_write' },
+          { kind: 'block', type: 'esp32_digital_read' },
+          { kind: 'block', type: 'esp32_analog_read' },
+          {
+            kind: 'block',
+            type: 'esp32_analog_write',
+            inputs: { VALUE: { shadow: { type: 'math_number', fields: { NUM: 128 } } } },
+          },
+          {
+            kind: 'block',
+            type: 'esp32_wifi_connect',
+            inputs: {
+              SSID: { shadow: { type: 'text', fields: { TEXT: 'MyWiFi' } } },
+              PASSWORD: { shadow: { type: 'text', fields: { TEXT: 'password123' } } },
+            },
+          },
+          { kind: 'block', type: 'esp32_wifi_is_connected' },
+        ],
+      };
     case 'esp32':
     default:
-      return ESP32_TOOLBOX;
+      return {
+        kind: 'category',
+        name: 'ESP32',
+        colour: '#FF7700',
+        contents: [
+          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'esp32_pin_mode' },
+          { kind: 'block', type: 'esp32_digital_write' },
+          { kind: 'block', type: 'esp32_digital_read' },
+          { kind: 'block', type: 'esp32_analog_read' },
+          {
+            kind: 'block',
+            type: 'esp32_analog_write',
+            inputs: { VALUE: { shadow: { type: 'math_number', fields: { NUM: 128 } } } },
+          },
+          { kind: 'block', type: 'esp32_onboard_relay' },
+          { kind: 'block', type: 'esp32_onboard_buzzer' },
+          {
+            kind: 'block',
+            type: 'esp32_wifi_connect',
+            inputs: {
+              SSID: { shadow: { type: 'text', fields: { TEXT: 'MyWiFi' } } },
+              PASSWORD: { shadow: { type: 'text', fields: { TEXT: 'password123' } } },
+            },
+          },
+          { kind: 'block', type: 'esp32_wifi_is_connected' },
+        ],
+      };
   }
+}
+
+export function getToolboxForTarget(board: TargetBoard) {
+  let boardToolbox;
+  switch (board) {
+    case 'uno':
+    case 'nano':
+      boardToolbox = NANO_TOOLBOX;
+      break;
+    case 'microbit':
+      boardToolbox = MICROBIT_TOOLBOX;
+      break;
+    case 'xiao-esp32':
+      boardToolbox = XIAO_ESP32_TOOLBOX;
+      break;
+    case 'esp32':
+    default:
+      boardToolbox = ESP32_TOOLBOX;
+      break;
+  }
+
+  // Filter out duplicate generic Math / Vars / Logic / Loops categories
+  // since PictoBlox default categories already provide them above.
+  const hardwareOnly = boardToolbox.contents.filter(
+    (cat: { name?: string; kind?: string }) =>
+      cat.kind === 'category' &&
+      !['Logic', 'Loops', 'Math', 'Vars'].includes(cat.name || '')
+  );
+
+  return {
+    kind: 'categoryToolbox',
+    contents: [
+      ...PICTOBLOX_DEFAULT_CATEGORIES,
+      getBoardExtensionCategory(board),
+      ...hardwareOnly,
+    ],
+  };
 }
 
 export const PROTOFLASH_TOOLBOX = ESP32_TOOLBOX;

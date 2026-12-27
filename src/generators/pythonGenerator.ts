@@ -682,3 +682,107 @@ pythonGenerator.forBlock['variables_set'] = (block, generator) => {
   const val = generator.valueToCode(block, 'VALUE', Order.NONE) || '0';
   return `${varName} = ${val}\n`;
 };
+
+// --- PictoBlox Default Blocks (Python mapping) ---
+pythonGenerator.forBlock['pb_move_steps'] = (block, generator) => {
+  const steps = generator.valueToCode(block, 'STEPS', Order.NONE) || '10';
+  return `# move ${steps} steps\n`;
+};
+pythonGenerator.forBlock['pb_turn_right'] = (block, generator) => {
+  const deg = generator.valueToCode(block, 'DEGREES', Order.NONE) || '15';
+  return `# turn right ${deg} deg\n`;
+};
+pythonGenerator.forBlock['pb_turn_left'] = (block, generator) => {
+  const deg = generator.valueToCode(block, 'DEGREES', Order.NONE) || '15';
+  return `# turn left ${deg} deg\n`;
+};
+pythonGenerator.forBlock['pb_goto_xy'] = (block, generator) => {
+  const x = generator.valueToCode(block, 'X', Order.NONE) || '0';
+  const y = generator.valueToCode(block, 'Y', Order.NONE) || '0';
+  return `# go to x:${x} y:${y}\n`;
+};
+pythonGenerator.forBlock['pb_glide_xy'] = (block, generator) => {
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '1';
+  return `time.sleep(${secs})\n`;
+};
+pythonGenerator.forBlock['pb_point_direction'] = () => '# point direction\n';
+pythonGenerator.forBlock['pb_change_x'] = () => '# change x\n';
+pythonGenerator.forBlock['pb_set_x'] = () => '# set x\n';
+pythonGenerator.forBlock['pb_change_y'] = () => '# change y\n';
+pythonGenerator.forBlock['pb_set_y'] = () => '# set y\n';
+pythonGenerator.forBlock['pb_if_on_edge_bounce'] = () => '# if on edge, bounce\n';
+pythonGenerator.forBlock['pb_x_position'] = () => ['0', Order.ATOMIC];
+pythonGenerator.forBlock['pb_y_position'] = () => ['0', Order.ATOMIC];
+pythonGenerator.forBlock['pb_direction'] = () => ['90', Order.ATOMIC];
+
+pythonGenerator.forBlock['pb_say_for'] = (block, generator) => {
+  const msg = generator.valueToCode(block, 'MSG', Order.NONE) || '""';
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '2';
+  return `print(${msg})\ntime.sleep(${secs})\n`;
+};
+pythonGenerator.forBlock['pb_say'] = (block, generator) => {
+  const msg = generator.valueToCode(block, 'MSG', Order.NONE) || '""';
+  return `print(${msg})\n`;
+};
+pythonGenerator.forBlock['pb_show'] = () => '# show\n';
+pythonGenerator.forBlock['pb_hide'] = () => '# hide\n';
+pythonGenerator.forBlock['pb_change_size'] = () => '# change size\n';
+pythonGenerator.forBlock['pb_set_size'] = () => '# set size\n';
+
+pythonGenerator.forBlock['pb_play_tone'] = (block, generator) => {
+  const freq = generator.valueToCode(block, 'FREQ', Order.NONE) || '440';
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '0.5';
+  return `# play tone ${freq} Hz for ${secs}s\ntime.sleep(${secs})\n`;
+};
+pythonGenerator.forBlock['pb_stop_all_sounds'] = () => '# stop all sounds\n';
+pythonGenerator.forBlock['pb_set_volume'] = () => '# set volume\n';
+
+pythonGenerator.forBlock['pb_when_flag_clicked'] = () => '# when flag clicked\n';
+pythonGenerator.forBlock['pb_when_key_pressed'] = (block) =>
+  `# when ${block.getFieldValue('KEY')} key pressed\n`;
+pythonGenerator.forBlock['pb_broadcast'] = (block) =>
+  `# broadcast ${block.getFieldValue('MSG')}\n`;
+
+pythonGenerator.forBlock['pb_wait_secs'] = (block, generator) => {
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '1';
+  return `time.sleep(${secs})\n`;
+};
+pythonGenerator.forBlock['pb_forever'] = (block, generator) => {
+  const body = generator.statementToCode(block, 'DO') || '    pass\n';
+  return `while True:\n${body}`;
+};
+pythonGenerator.forBlock['pb_wait_until'] = (block, generator) => {
+  const cond = generator.valueToCode(block, 'COND', Order.NONE) || 'True';
+  return `while not (${cond}):\n    time.sleep(0.01)\n`;
+};
+pythonGenerator.forBlock['pb_stop'] = () => 'break\n';
+
+pythonGenerator.forBlock['pb_ask_and_wait'] = (block, generator) => {
+  const q = generator.valueToCode(block, 'QUESTION', Order.NONE) || '""';
+  return `answer = input(${q})\n`;
+};
+pythonGenerator.forBlock['pb_answer'] = () => ['answer', Order.ATOMIC];
+pythonGenerator.forBlock['pb_key_pressed'] = () => ['False', Order.ATOMIC];
+pythonGenerator.forBlock['pb_timer'] = () => ['time.ticks_ms() / 1000', Order.ATOMIC];
+pythonGenerator.forBlock['pb_reset_timer'] = () => '# reset timer\n';
+
+pythonGenerator.forBlock['math_random_int'] = (block, generator) => {
+  const gen = generator as MicroPythonGenerator;
+  gen.imports.add('import random');
+  const from = generator.valueToCode(block, 'FROM', Order.NONE) || '1';
+  const to = generator.valueToCode(block, 'TO', Order.NONE) || '10';
+  return [`random.randint(${from}, ${to})`, Order.ATOMIC];
+};
+pythonGenerator.forBlock['math_modulo'] = (block, generator) => {
+  const a = generator.valueToCode(block, 'DIVIDEND', Order.MULTIPLICATIVE) || '10';
+  const b = generator.valueToCode(block, 'DIVISOR', Order.MULTIPLICATIVE) || '3';
+  return [`(${a} % ${b})`, Order.MULTIPLICATIVE];
+};
+pythonGenerator.forBlock['math_round'] = (block, generator) => {
+  const num = generator.valueToCode(block, 'NUM', Order.NONE) || '0';
+  return [`round(${num})`, Order.ATOMIC];
+};
+pythonGenerator.forBlock['text_length'] = (block, generator) => {
+  const val = generator.valueToCode(block, 'VALUE', Order.NONE) || '""';
+  return [`len(${val})`, Order.ATOMIC];
+};

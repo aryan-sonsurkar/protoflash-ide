@@ -12,6 +12,12 @@ export interface BlocklyWorkspaceHandle {
   getState: () => Record<string, unknown>;
   clearWorkspace: () => void;
   generateCode: () => string;
+  undo: () => void;
+  redo: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  resetZoom: () => void;
+  getScale: () => number;
 }
 
 interface BlocklyWorkspaceProps {
@@ -20,16 +26,19 @@ interface BlocklyWorkspaceProps {
   language: CodeLanguage;
   initialState?: Record<string, unknown>;
   onCodeChange: (code: string, state: Record<string, unknown>) => void;
+  onZoomChange?: (percent: number) => void;
 }
 
 export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorkspaceProps>(
-  ({ theme, targetBoard, language, initialState, onCodeChange }, ref) => {
+  ({ theme, targetBoard, language, initialState, onCodeChange, onZoomChange }, ref) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
     const onCodeChangeRef = useRef(onCodeChange);
+    const onZoomChangeRef = useRef(onZoomChange);
     const targetBoardRef = useRef(targetBoard);
     const languageRef = useRef(language);
     onCodeChangeRef.current = onCodeChange;
+    onZoomChangeRef.current = onZoomChange;
     targetBoardRef.current = targetBoard;
     languageRef.current = language;
 
@@ -81,6 +90,33 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
         if (!ws) return '';
         return runGenerate(ws);
       },
+      undo() {
+        workspaceRef.current?.undo(false);
+      },
+      redo() {
+        workspaceRef.current?.undo(true);
+      },
+      zoomIn() {
+        const ws = workspaceRef.current;
+        if (!ws) return;
+        ws.zoomCenter(1);
+        onZoomChangeRef.current?.(Math.round(ws.scale * 100));
+      },
+      zoomOut() {
+        const ws = workspaceRef.current;
+        if (!ws) return;
+        ws.zoomCenter(-1);
+        onZoomChangeRef.current?.(Math.round(ws.scale * 100));
+      },
+      resetZoom() {
+        const ws = workspaceRef.current;
+        if (!ws) return;
+        ws.setScale(1);
+        onZoomChangeRef.current?.(100);
+      },
+      getScale() {
+        return workspaceRef.current?.scale ?? 1;
+      },
     }));
 
     useEffect(() => {
@@ -90,21 +126,15 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
       const ws = Blockly.inject(containerRef.current, {
         toolbox: getToolboxForTarget(targetBoard),
         theme: theme === 'dark' ? protoflashDarkTheme : protoflashLightTheme,
-        grid: {
-          spacing: 24,
-          length: 2,
-          colour: theme === 'dark' ? '#1E293B' : '#CBD5E1',
-          snap: true,
-        },
         zoom: {
-          controls: true,
+          controls: false,
           wheel: true,
-          startScale: 0.95,
+          startScale: 1,
           maxScale: 2,
           minScale: 0.4,
           scaleSpeed: 1.15,
         },
-        trashcan: true,
+        trashcan: false,
         renderer: 'zelos',
       });
 
@@ -123,6 +153,9 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
       emitUpdate();
 
       const listener = (event: Blockly.Events.Abstract) => {
+        if (event.type === Blockly.Events.VIEWPORT_CHANGE) {
+          onZoomChangeRef.current?.(Math.round(ws.scale * 100));
+        }
         if (event.isUiEvent) return;
         emitUpdate();
       };

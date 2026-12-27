@@ -87,6 +87,8 @@ function buildSystemPrompt(board: TargetBoard, language: CodeLanguage): string {
       ? 'IOT-FUNDA ESP32 (Arduino C++ or MicroPython)'
       : board === 'xiao-esp32'
       ? 'Seeed Studio XIAO ESP32S3 (Arduino C++ or MicroPython; onboard LED on GPIO21/LED_BUILTIN, native USB-C, WiFi via <WiFi.h>)'
+      : board === 'uno'
+      ? 'Arduino Uno ATmega328P (Arduino C++, 5V, <Servo.h>)'
       : board === 'nano'
       ? 'Arduino Nano ATmega328P (Arduino C++, 5V, <Servo.h>)'
       : 'BBC micro:bit (MicroPython `from microbit import *` or CODAL `MicroBit.h` C++)';
@@ -129,7 +131,7 @@ function simulateOfflineAgentPatch(
   if (currentCode.trim().length > 0) {
     return header + currentCode;
   }
-  const ledPin = board === 'nano' ? 13 : board === 'xiao-esp32' ? 21 : 2;
+  const ledPin = board === 'nano' || board === 'uno' ? 13 : board === 'xiao-esp32' ? 21 : 2;
   return `${header}#include <Arduino.h>\n\n// What this does: the little onboard light blinks on and off, like a heartbeat.\n// TRY THIS NEXT:\n// 1. Watch the light blink. 2. Open the Serial Monitor below to see words from your board.\n// 3. Change the numbers 500 to 100 and send it again — what changed?\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(${ledPin}, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(${ledPin}, HIGH);\n  delay(500);\n  digitalWrite(${ledPin}, LOW);\n  delay(500);\n}\n`;
 }
 

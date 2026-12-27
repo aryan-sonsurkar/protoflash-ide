@@ -59,7 +59,7 @@ class Esp32CppGenerator extends Blockly.CodeGenerator {
   }
 
   ensureOled(): void {
-    if (this.targetBoard === 'nano') return;
+    if (this.targetBoard === 'nano' || this.targetBoard === 'uno') return;
     this.includes.add('#include <Wire.h>');
     this.includes.add('#include <Adafruit_GFX.h>');
     this.includes.add('#include <Adafruit_SSD1306.h>');
@@ -329,7 +329,7 @@ cppGenerator.forBlock['nano_servo'] = (block, generator) => {
   const angle = generator.valueToCode(block, 'ANGLE', Order.NONE) || '90';
   const servoName = `servo_${pin}`;
 
-  gen.includes.add(gen.targetBoard === 'nano' ? '#include <Servo.h>' : '#include <ESP32Servo.h>');
+  gen.includes.add(gen.targetBoard === 'nano' || gen.targetBoard === 'uno' ? '#include <Servo.h>' : '#include <ESP32Servo.h>');
   gen.definitions.set(servoName, `Servo ${servoName};`);
   gen.setups.set(`${servoName}_attach`, `${servoName}.attach(${pin});`);
 
@@ -569,14 +569,14 @@ cppGenerator.forBlock['esp32_oled_init'] = (_block, generator) => {
 
 cppGenerator.forBlock['esp32_oled_clear'] = (_block, generator) => {
   const gen = generator as Esp32CppGenerator;
-  if (gen.targetBoard === 'nano') return '// OLED block not supported on Nano default config\n';
+  if (gen.targetBoard === 'nano' || gen.targetBoard === 'uno') return '// OLED block not supported on AVR default config\n';
   gen.ensureOled();
   return 'display.clearDisplay();\n';
 };
 
 cppGenerator.forBlock['esp32_oled_print_line'] = (block, generator) => {
   const gen = generator as Esp32CppGenerator;
-  if (gen.targetBoard === 'nano') return '';
+  if (gen.targetBoard === 'nano' || gen.targetBoard === 'uno') return '';
   gen.ensureOled();
   const line = block.getFieldValue('LINE');
   const label = generator.valueToCode(block, 'LABEL', Order.NONE) || '""';
@@ -586,7 +586,7 @@ cppGenerator.forBlock['esp32_oled_print_line'] = (block, generator) => {
 
 cppGenerator.forBlock['esp32_oled_display'] = (_block, generator) => {
   const gen = generator as Esp32CppGenerator;
-  if (gen.targetBoard === 'nano') return '';
+  if (gen.targetBoard === 'nano' || gen.targetBoard === 'uno') return '';
   gen.ensureOled();
   return 'display.display();\n';
 };
@@ -597,7 +597,7 @@ cppGenerator.forBlock['esp32_actuator_servo'] = (block, generator) => {
   const angle = generator.valueToCode(block, 'ANGLE', Order.NONE) || '90';
   const servoName = `servo_${pin}`;
 
-  gen.includes.add(gen.targetBoard === 'nano' ? '#include <Servo.h>' : '#include <ESP32Servo.h>');
+  gen.includes.add(gen.targetBoard === 'nano' || gen.targetBoard === 'uno' ? '#include <Servo.h>' : '#include <ESP32Servo.h>');
   gen.definitions.set(servoName, `Servo ${servoName};`);
   gen.setups.set(`${servoName}_attach`, `${servoName}.attach(${pin});`);
 
@@ -861,4 +861,129 @@ cppGenerator.forBlock['variables_set'] = (block, generator) => {
   const varName = gen.sanitizeIdentifier(block.getField('VAR')?.getText() || 'item');
   const val = generator.valueToCode(block, 'VALUE', Order.NONE) || '0';
   return `${varName} = ${val};\n`;
+};
+
+// --- PictoBlox Default Blocks (C++ mapping) ---
+cppGenerator.forBlock['pb_move_steps'] = (block, generator) => {
+  const steps = generator.valueToCode(block, 'STEPS', Order.NONE) || '10';
+  return `// move ${steps} steps\n`;
+};
+cppGenerator.forBlock['pb_turn_right'] = (block, generator) => {
+  const deg = generator.valueToCode(block, 'DEGREES', Order.NONE) || '15';
+  return `// turn right ${deg} deg\n`;
+};
+cppGenerator.forBlock['pb_turn_left'] = (block, generator) => {
+  const deg = generator.valueToCode(block, 'DEGREES', Order.NONE) || '15';
+  return `// turn left ${deg} deg\n`;
+};
+cppGenerator.forBlock['pb_goto_xy'] = (block, generator) => {
+  const x = generator.valueToCode(block, 'X', Order.NONE) || '0';
+  const y = generator.valueToCode(block, 'Y', Order.NONE) || '0';
+  return `// go to x:${x} y:${y}\n`;
+};
+cppGenerator.forBlock['pb_glide_xy'] = (block, generator) => {
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '1';
+  const x = generator.valueToCode(block, 'X', Order.NONE) || '0';
+  const y = generator.valueToCode(block, 'Y', Order.NONE) || '0';
+  return `delay((unsigned long)((${secs}) * 1000)); // glide to x:${x} y:${y}\n`;
+};
+cppGenerator.forBlock['pb_point_direction'] = (block, generator) => {
+  const dir = generator.valueToCode(block, 'DIRECTION', Order.NONE) || '90';
+  return `// point direction ${dir}\n`;
+};
+cppGenerator.forBlock['pb_change_x'] = (block, generator) => {
+  const dx = generator.valueToCode(block, 'DX', Order.NONE) || '10';
+  return `// change x by ${dx}\n`;
+};
+cppGenerator.forBlock['pb_set_x'] = (block, generator) => {
+  const x = generator.valueToCode(block, 'X', Order.NONE) || '0';
+  return `// set x to ${x}\n`;
+};
+cppGenerator.forBlock['pb_change_y'] = (block, generator) => {
+  const dy = generator.valueToCode(block, 'DY', Order.NONE) || '10';
+  return `// change y by ${dy}\n`;
+};
+cppGenerator.forBlock['pb_set_y'] = (block, generator) => {
+  const y = generator.valueToCode(block, 'Y', Order.NONE) || '0';
+  return `// set y to ${y}\n`;
+};
+cppGenerator.forBlock['pb_if_on_edge_bounce'] = () => '// if on edge, bounce\n';
+cppGenerator.forBlock['pb_x_position'] = () => ['0', Order.ATOMIC];
+cppGenerator.forBlock['pb_y_position'] = () => ['0', Order.ATOMIC];
+cppGenerator.forBlock['pb_direction'] = () => ['90', Order.ATOMIC];
+
+cppGenerator.forBlock['pb_say_for'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.setups.set('serial_begin', 'Serial.begin(115200);');
+  const msg = generator.valueToCode(block, 'MSG', Order.NONE) || '""';
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '2';
+  return `Serial.println(${msg});\ndelay((unsigned long)((${secs}) * 1000));\n`;
+};
+cppGenerator.forBlock['pb_say'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.setups.set('serial_begin', 'Serial.begin(115200);');
+  const msg = generator.valueToCode(block, 'MSG', Order.NONE) || '""';
+  return `Serial.println(${msg});\n`;
+};
+cppGenerator.forBlock['pb_show'] = () => '// show\n';
+cppGenerator.forBlock['pb_hide'] = () => '// hide\n';
+cppGenerator.forBlock['pb_change_size'] = () => '// change size\n';
+cppGenerator.forBlock['pb_set_size'] = () => '// set size\n';
+
+cppGenerator.forBlock['pb_play_tone'] = (block, generator) => {
+  const freq = generator.valueToCode(block, 'FREQ', Order.NONE) || '440';
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '0.5';
+  return `tone(8, (int)(${freq}), (unsigned long)((${secs}) * 1000));\n`;
+};
+cppGenerator.forBlock['pb_stop_all_sounds'] = () => 'noTone(8);\n';
+cppGenerator.forBlock['pb_set_volume'] = () => '// set volume\n';
+
+cppGenerator.forBlock['pb_when_flag_clicked'] = () => '// when flag clicked\n';
+cppGenerator.forBlock['pb_when_key_pressed'] = (block) =>
+  `// when ${block.getFieldValue('KEY')} key pressed\n`;
+cppGenerator.forBlock['pb_broadcast'] = (block) =>
+  `// broadcast ${block.getFieldValue('MSG')}\n`;
+
+cppGenerator.forBlock['pb_wait_secs'] = (block, generator) => {
+  const secs = generator.valueToCode(block, 'SECS', Order.NONE) || '1';
+  return `delay((unsigned long)((${secs}) * 1000));\n`;
+};
+cppGenerator.forBlock['pb_forever'] = (block, generator) => {
+  const body = generator.statementToCode(block, 'DO');
+  return `while (true) {\n${body}}\n`;
+};
+cppGenerator.forBlock['pb_wait_until'] = (block, generator) => {
+  const cond = generator.valueToCode(block, 'COND', Order.NONE) || 'true';
+  return `while (!(${cond})) { delay(10); }\n`;
+};
+cppGenerator.forBlock['pb_stop'] = () => 'while (true) { delay(1000); }\n';
+
+cppGenerator.forBlock['pb_ask_and_wait'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.setups.set('serial_begin', 'Serial.begin(115200);');
+  const q = generator.valueToCode(block, 'QUESTION', Order.NONE) || '""';
+  return `Serial.println(${q});\n`;
+};
+cppGenerator.forBlock['pb_answer'] = () => ['Serial.readString()', Order.ATOMIC];
+cppGenerator.forBlock['pb_key_pressed'] = () => ['false', Order.ATOMIC];
+cppGenerator.forBlock['pb_timer'] = () => ['(millis() / 1000.0)', Order.ATOMIC];
+cppGenerator.forBlock['pb_reset_timer'] = () => '// reset timer\n';
+
+cppGenerator.forBlock['math_random_int'] = (block, generator) => {
+  const from = generator.valueToCode(block, 'FROM', Order.NONE) || '1';
+  const to = generator.valueToCode(block, 'TO', Order.NONE) || '10';
+  return [`random(${from}, (${to}) + 1)`, Order.ATOMIC];
+};
+cppGenerator.forBlock['math_modulo'] = (block, generator) => {
+  const a = generator.valueToCode(block, 'DIVIDEND', Order.MULTIPLICATIVE) || '10';
+  const b = generator.valueToCode(block, 'DIVISOR', Order.MULTIPLICATIVE) || '3';
+  return [`((int)(${a}) % (int)(${b}))`, Order.MULTIPLICATIVE];
+};
+cppGenerator.forBlock['math_round'] = (block, generator) => {
+  const num = generator.valueToCode(block, 'NUM', Order.NONE) || '0';
+  return [`round(${num})`, Order.ATOMIC];
+};
+cppGenerator.forBlock['text_length'] = (block, generator) => {
+  const val = generator.valueToCode(block, 'VALUE', Order.NONE) || '""';
+  return [`String(${val}).length()`, Order.ATOMIC];
 };

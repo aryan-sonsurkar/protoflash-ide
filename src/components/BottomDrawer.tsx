@@ -134,7 +134,7 @@ export const BottomDrawer: React.FC<BottomDrawerProps> = ({
                   value={baudRate}
                   onChange={(e) => onBaudRateChange(Number(e.target.value))}
                   disabled={serialConnected}
-                  title="Speed your board talks at — leave it at 115200 unless your teacher says otherwise"
+                  title="Communication speed — 115200 is standard for most boards"
                   aria-label="Serial Baud Rate"
                 >
                   {BAUD_RATES.map((b) => (

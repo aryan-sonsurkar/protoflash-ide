@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Equal, Minus, Plus } from 'lucide-react';
 import { TopToolbar } from './components/TopToolbar';
 import {
   BlocklyWorkspace,
@@ -8,6 +9,12 @@ import { CppPreviewPanel } from './components/CppPreviewPanel';
 import { AiAgentDrawer } from './components/AiAgentDrawer';
 import { BottomDrawer } from './components/BottomDrawer';
 import { SettingsModal } from './components/SettingsModal';
+import { WelcomeDashboard, type WelcomeMode } from './components/WelcomeDashboard';
+import { BoardSelectorModal } from './components/BoardSelectorModal';
+import { UploadProgressModal } from './components/UploadProgressModal';
+import { MagicBlocksModal } from './components/MagicBlocksModal';
+import { VirtualBoardSimulator } from './components/VirtualBoardSimulator';
+import { ApiKeyGuideModal } from './components/ApiKeyGuideModal';
 import { STARTER_TEMPLATES } from './templates/starterTemplates';
 import {
   AI_PROVIDER_PRESETS,
@@ -52,11 +59,32 @@ function makeTimestamp(): string {
   return new Date().toTimeString().slice(0, 8);
 }
 
+const BLANK_WORKSPACE_STATE: Record<string, unknown> = {
+  blocks: {
+    languageVersion: 0,
+    blocks: [{ type: 'esp32_program', id: 'prog_root', x: 36, y: 28 }],
+  },
+};
+
 export const App: React.FC = () => {
   const workspaceRef = useRef<BlocklyWorkspaceHandle | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  const [view, setView] = useState<'welcome' | 'ide'>('welcome');
+  const [boardSelectorOpen, setBoardSelectorOpen] = useState<boolean>(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState<boolean>(false);
+  const [magicBlocksOpen, setMagicBlocksOpen] = useState<boolean>(false);
+  const [simOpen, setSimOpen] = useState<boolean>(false);
+  const [apiGuideOpen, setApiGuideOpen] = useState<boolean>(false);
+  const [pendingMode, setPendingMode] = useState<WelcomeMode>('blocks');
+  const [soundVolume, setSoundVolume] = useState<number>(() => {
+    const raw = localStorage.getItem('protoflash_sound_volume');
+    const parsed = raw !== null ? Number(raw) : 60;
+    return Number.isFinite(parsed) ? Math.min(100, Math.max(0, parsed)) : 60;
+  });
 
   const [theme, setTheme] = useState<ThemeMode>('dark');
-  const [projectName, setProjectName] = useState<string>('Weather_Station');
+  const [projectName, setProjectName] = useState<string>('My Project');
   const [selectedBoardId, setSelectedBoardId] = useState<TargetBoard>('esp32');
   const [language, setLanguage] = useState<CodeLanguage>('cpp');
   const [ports, setPorts] = useState<SerialPortInfo[]>([]);
@@ -108,7 +136,7 @@ export const App: React.FC = () => {
   });
   const [generatedCode, setGeneratedCode] = useState<string>('');
   const [workspaceState, setWorkspaceState] = useState<Record<string, unknown>>(
-    STARTER_TEMPLATES[0].workspaceState
+    BLANK_WORKSPACE_STATE
   );
   const [overrideEnabled, setOverrideEnabled] = useState<boolean>(false);
   const [overrideCode, setOverrideCode] = useState<string>('');
@@ -288,8 +316,7 @@ export const App: React.FC = () => {
   };
 
   const handleCompile = async () => {
-    setDrawerTab('console');
-    setDrawerCollapsed(false);
+    setUploadModalOpen(true);
     clearConsole();
     try {
       await runCompile(
@@ -307,8 +334,7 @@ export const App: React.FC = () => {
   };
 
   const handleUpload = async () => {
-    setDrawerTab('console');
-    setDrawerCollapsed(false);
+    setUploadModalOpen(true);
     clearConsole();
 
     if (flashTransport === 'ota') {
@@ -543,122 +569,346 @@ export const App: React.FC = () => {
     } else {
       setOverrideEnabled(false);
     }
+    setView('ide');
     appendConsole({ stream: 'system', line: `Opened project: ${path}` });
   };
 
+  const handleSoundVolumeChange = useCallback((vol: number) => {
+    setSoundVolume(vol);
+    localStorage.setItem('protoflash_sound_volume', String(vol));
+  }, []);
+
+  const playClickSound = useCallback(() => {
+    if (soundVolume <= 0 || typeof window === 'undefined') return;
+    try {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new Ctx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        void ctx.resume();
+      }
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(720, ctx.currentTime + 0.04);
+      const level = (soundVolume / 100) * 0.08;
+      gain.gain.setValueAtTime(level, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.06);
+    } catch {
+      // Ignore audio errors when autoplay is restricted
+    }
+  }, [soundVolume]);
+
+  const handleWelcomeSelectMode = (mode: WelcomeMode) => {
+    setPendingMode(mode);
+    setBoardSelectorOpen(true);
+  };
+
+  const handleBoardPickedFromModal = (boardId: TargetBoard) => {
+    const boardCfg = TARGET_BOARDS.find((b) => b.id === boardId) || TARGET_BOARDS[0];
+    setSelectedBoardId(boardId);
+    setBaudRate(boardCfg.defaultBaud);
+    if (!boardCfg.otaCapable && flashTransport === 'ota') {
+      setFlashTransport('usb');
+    }
+
+    let nextLang: CodeLanguage = boardCfg.defaultLanguage;
+    if (pendingMode === 'python' && boardCfg.supportedLanguages.includes('python')) {
+      nextLang = 'python';
+      setCodeOpen(true);
+    } else if (pendingMode === 'cpp' && boardCfg.supportedLanguages.includes('cpp')) {
+      nextLang = 'cpp';
+      setCodeOpen(true);
+    } else {
+      setCodeOpen(false);
+    }
+    setLanguage(nextLang);
+    setOverrideEnabled(false);
+    setProjectName('My Project');
+    setWorkspaceState(BLANK_WORKSPACE_STATE);
+    setTimeout(() => {
+      workspaceRef.current?.loadState(BLANK_WORKSPACE_STATE);
+    }, 0);
+    setBoardSelectorOpen(false);
+    setView('ide');
+  };
+
+  const handleLaunchAiBox = () => {
+    setAiOpen(true);
+    setView('ide');
+  };
+
+  const handleLoadGameTemplate = (tpl: StarterTemplate) => {
+    setSelectedBoardId(tpl.boardId);
+    setLanguage(tpl.language);
+    setWorkspaceState(tpl.workspaceState);
+    setOverrideEnabled(false);
+    setCodeOpen(false);
+    setView('ide');
+    setTimeout(() => {
+      workspaceRef.current?.loadState(tpl.workspaceState);
+    }, 0);
+  };
+
+  const currentBoardConfig =
+    TARGET_BOARDS.find((b) => b.id === selectedBoardId) || TARGET_BOARDS[0];
+
   return (
     <div className="ide-shell">
-      <TopToolbar
-        boards={TARGET_BOARDS}
-        selectedBoardId={selectedBoardId}
-        onSelectBoard={handleSelectBoard}
-        language={language}
-        onSelectLanguage={handleSelectLanguage}
-        ports={ports}
-        selectedPort={selectedPort}
-        onSelectPort={setSelectedPort}
-        onRefreshPorts={refreshPorts}
-        flashTransport={flashTransport}
-        onSelectFlashTransport={setFlashTransport}
-        otaDeviceId={otaConfig.deviceId}
-        status={status}
-        onCompile={handleCompile}
-        onUpload={handleUpload}
-        onNewProject={handleNewProject}
-        onOpenProject={handleOpenProject}
-        onSaveProject={handleSaveProject}
-        templates={STARTER_TEMPLATES}
-        onLoadTemplate={handleLoadTemplate}
-        aiOpen={aiOpen}
-        onToggleAi={() => setAiOpen((prev) => !prev)}
-        codeOpen={codeOpen}
-        onToggleCode={() => setCodeOpen((prev) => !prev)}
-        theme={theme}
-        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-        onOpenSettings={() => {
-          refreshCliStatus();
-          setSettingsOpen(true);
+      {view === 'welcome' ? (
+        <WelcomeDashboard
+          onSelectMode={handleWelcomeSelectMode}
+          onOpenProject={handleOpenProject}
+          onOpenSettings={() => {
+            refreshCliStatus();
+            setSettingsOpen(true);
+          }}
+          onLaunchAiBox={handleLaunchAiBox}
+          gameTemplates={STARTER_TEMPLATES}
+          onLoadGameTemplate={handleLoadGameTemplate}
+          onPlayClickSound={playClickSound}
+        />
+      ) : (
+        <>
+          <TopToolbar
+            boards={TARGET_BOARDS}
+            selectedBoardId={selectedBoardId}
+            onSelectBoard={handleSelectBoard}
+            projectName={projectName}
+            onProjectNameChange={setProjectName}
+            language={language}
+            onSelectLanguage={handleSelectLanguage}
+            ports={ports}
+            selectedPort={selectedPort}
+            onSelectPort={setSelectedPort}
+            onRefreshPorts={refreshPorts}
+            flashTransport={flashTransport}
+            onSelectFlashTransport={setFlashTransport}
+            otaDeviceId={otaConfig.deviceId}
+            status={status}
+            onCompile={handleCompile}
+            onUpload={handleUpload}
+            onNewProject={handleNewProject}
+            onOpenProject={handleOpenProject}
+            onSaveProject={handleSaveProject}
+            templates={STARTER_TEMPLATES}
+            onLoadTemplate={handleLoadTemplate}
+            aiOpen={aiOpen}
+            onToggleAi={() => setAiOpen((prev) => !prev)}
+            simOpen={simOpen}
+            onToggleSim={() => setSimOpen((prev) => !prev)}
+            onOpenMagicBlocks={() => {
+              playClickSound();
+              setMagicBlocksOpen(true);
+            }}
+            codeOpen={codeOpen}
+            onToggleCode={() => setCodeOpen((prev) => !prev)}
+            onSetCodeOpen={setCodeOpen}
+            onUndo={() => workspaceRef.current?.undo()}
+            onRedo={() => workspaceRef.current?.redo()}
+            onClearWorkspace={() => workspaceRef.current?.clearWorkspace()}
+            drawerCollapsed={drawerCollapsed}
+            onToggleDrawer={() => setDrawerCollapsed((prev) => !prev)}
+            theme={theme}
+            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            onOpenSettings={() => {
+              refreshCliStatus();
+              setSettingsOpen(true);
+            }}
+            onGoHome={() => {
+              playClickSound();
+              setView('welcome');
+            }}
+            onOpenBoardSelector={() => {
+              playClickSound();
+              setPendingMode(codeOpen ? (language === 'python' ? 'python' : 'cpp') : 'blocks');
+              setBoardSelectorOpen(true);
+            }}
+          />
+
+          <main className="ide-workspace">
+            <div className="blockly-pane">
+              <BlocklyWorkspace
+                ref={workspaceRef}
+                theme={theme}
+                targetBoard={selectedBoardId}
+                language={language}
+                initialState={workspaceState}
+                onCodeChange={handleCodeChange}
+              />
+
+              {/* PictoBlox-style Bottom-Right Vertical Zoom Controls */}
+              <div className="pb-zoom-stack" role="toolbar" aria-label="Zoom Controls">
+                <button
+                  type="button"
+                  className="pb-zoom-btn"
+                  onClick={() => {
+                    playClickSound();
+                    workspaceRef.current?.zoomIn();
+                  }}
+                  title="Zoom In"
+                  aria-label="Zoom In"
+                >
+                  <Plus size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="pb-zoom-btn"
+                  onClick={() => {
+                    playClickSound();
+                    workspaceRef.current?.zoomOut();
+                  }}
+                  title="Zoom Out"
+                  aria-label="Zoom Out"
+                >
+                  <Minus size={16} />
+                </button>
+                <button
+                  type="button"
+                  className="pb-zoom-btn"
+                  onClick={() => {
+                    playClickSound();
+                    workspaceRef.current?.resetZoom();
+                  }}
+                  title="Reset Zoom"
+                  aria-label="Reset Zoom"
+                >
+                  <Equal size={16} />
+                </button>
+              </div>
+            </div>
+
+            {simOpen && (
+              <VirtualBoardSimulator
+                open={simOpen}
+                onClose={() => setSimOpen(false)}
+                board={selectedBoardId}
+                workspaceState={workspaceState}
+                soundVolume={soundVolume}
+              />
+            )}
+
+            {aiOpen && (
+              <AiAgentDrawer
+                open={aiOpen}
+                onClose={() => setAiOpen(false)}
+                targetBoard={selectedBoardId}
+                language={language}
+                currentCode={activeCode}
+                dryRun={dryRun}
+                aiConfig={aiConfig}
+                onAiConfigChange={setAiConfig}
+                otaConfig={otaConfig}
+                onOtaConfigChange={setOtaConfig}
+                onApplyCode={handleApplyAiCode}
+                onRunAgentOtaPipeline={handleRunAgentOtaPipeline}
+                onOpenApiGuide={() => setApiGuideOpen(true)}
+                pipelineBusy={pipelineBusy}
+              />
+            )}
+
+            {codeOpen && (
+              <>
+                <div
+                  className="pane-resizer"
+                  onMouseDown={() => {
+                    resizingRef.current = true;
+                    document.body.style.cursor = 'col-resize';
+                  }}
+                  role="separator"
+                  aria-orientation="vertical"
+                  title="Drag to resize Code panel"
+                />
+                <div className="code-pane" style={{ width: `${codePanelWidth}px` }}>
+                  <CppPreviewPanel
+                    language={language}
+                    generatedCode={generatedCode}
+                    overrideEnabled={overrideEnabled}
+                    overrideCode={overrideCode}
+                    onToggleOverride={handleToggleOverride}
+                    onChangeOverrideCode={setOverrideCode}
+                  />
+                </div>
+              </>
+            )}
+          </main>
+
+          <BottomDrawer
+            activeTab={drawerTab}
+            onSelectTab={setDrawerTab}
+            collapsed={drawerCollapsed}
+            onToggleCollapse={() => setDrawerCollapsed((prev) => !prev)}
+            consoleLines={consoleLines}
+            onClearConsole={clearConsole}
+            status={status}
+            dryRun={dryRun}
+            serialOutput={serialOutput}
+            serialConnected={serialConnected}
+            baudRate={baudRate}
+            onBaudRateChange={setBaudRate}
+            selectedPort={selectedPort}
+            onToggleSerialConnect={handleToggleSerialConnect}
+            onClearSerial={() => setSerialOutput('')}
+            onSendSerialLine={handleSendSerialLine}
+          />
+        </>
+      )}
+
+      <MagicBlocksModal
+        open={magicBlocksOpen}
+        board={selectedBoardId}
+        aiConfig={aiConfig}
+        dryRun={dryRun}
+        onClose={() => setMagicBlocksOpen(false)}
+        onOpenAiSetup={() => setAiOpen(true)}
+        onOpenApiGuide={() => setApiGuideOpen(true)}
+        onApplyBlocks={(nextState, summary) => {
+          setOverrideEnabled(false);
+          setWorkspaceState(nextState);
+          workspaceRef.current?.loadState(nextState);
+          appendConsole({ stream: 'system', line: `[Magic Blocks] ${summary}` });
         }}
       />
 
-      <main className="ide-workspace">
-        <div className="blockly-pane">
-          <BlocklyWorkspace
-            ref={workspaceRef}
-            theme={theme}
-            targetBoard={selectedBoardId}
-            language={language}
-            initialState={STARTER_TEMPLATES[0].workspaceState}
-            onCodeChange={handleCodeChange}
-          />
-        </div>
+      <ApiKeyGuideModal
+        open={apiGuideOpen}
+        onClose={() => setApiGuideOpen(false)}
+      />
 
-        {aiOpen && (
-          <AiAgentDrawer
-            open={aiOpen}
-            onClose={() => setAiOpen(false)}
-            targetBoard={selectedBoardId}
-            language={language}
-            currentCode={activeCode}
-            dryRun={dryRun}
-            aiConfig={aiConfig}
-            onAiConfigChange={setAiConfig}
-            otaConfig={otaConfig}
-            onOtaConfigChange={setOtaConfig}
-            onApplyCode={handleApplyAiCode}
-            onRunAgentOtaPipeline={handleRunAgentOtaPipeline}
-            pipelineBusy={pipelineBusy}
-          />
-        )}
-
-        {codeOpen && (
-          <>
-            <div
-              className="pane-resizer"
-              onMouseDown={() => {
-                resizingRef.current = true;
-                document.body.style.cursor = 'col-resize';
-              }}
-              role="separator"
-              aria-orientation="vertical"
-              title="Drag to resize Code panel"
-            />
-            <div className="code-pane" style={{ width: `${codePanelWidth}px` }}>
-              <CppPreviewPanel
-                language={language}
-                generatedCode={generatedCode}
-                overrideEnabled={overrideEnabled}
-                overrideCode={overrideCode}
-                onToggleOverride={handleToggleOverride}
-                onChangeOverrideCode={setOverrideCode}
-              />
-            </div>
-          </>
-        )}
-      </main>
-
-      <BottomDrawer
-        activeTab={drawerTab}
-        onSelectTab={setDrawerTab}
-        collapsed={drawerCollapsed}
-        onToggleCollapse={() => setDrawerCollapsed((prev) => !prev)}
-        consoleLines={consoleLines}
-        onClearConsole={clearConsole}
+      <UploadProgressModal
+        open={uploadModalOpen}
         status={status}
-        dryRun={dryRun}
-        serialOutput={serialOutput}
-        serialConnected={serialConnected}
-        baudRate={baudRate}
-        onBaudRateChange={setBaudRate}
-        selectedPort={selectedPort}
-        onToggleSerialConnect={handleToggleSerialConnect}
-        onClearSerial={() => setSerialOutput('')}
-        onSendSerialLine={handleSendSerialLine}
+        boardName={currentBoardConfig.name}
+        portName={flashTransport === 'ota' ? 'Wi-Fi OTA' : selectedPort}
+        consoleLines={consoleLines}
+        onClose={() => setUploadModalOpen(false)}
+      />
+
+      <BoardSelectorModal
+        open={boardSelectorOpen}
+        onClose={() => setBoardSelectorOpen(false)}
+        onSelectBoard={handleBoardPickedFromModal}
+        onPlayClickSound={playClickSound}
       />
 
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        theme={theme}
+        onSelectTheme={setTheme}
+        soundVolume={soundVolume}
+        onSoundVolumeChange={handleSoundVolumeChange}
+        hasAvailablePort={ports.length > 0}
+        selectedBoardName={currentBoardConfig.name}
+        selectedPort={selectedPort}
         customCliPath={customCliPath}
         onCustomCliPathChange={setCustomCliPath}
         cliStatus={cliStatus}
@@ -667,6 +917,7 @@ export const App: React.FC = () => {
         onToggleDryRun={() => setDryRun((prev) => !prev)}
         xiaozhiConfig={xiaozhiConfig}
         onXiaozhiConfigChange={setXiaozhiConfig}
+        onPlayClickSound={playClickSound}
       />
     </div>
   );

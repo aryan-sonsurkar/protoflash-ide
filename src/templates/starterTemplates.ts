@@ -598,6 +598,23 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
   },
   // --- Arduino Nano C++ Examples ---
   {
+    id: 'uno-blink-led',
+    title: 'Arduino 1. Blink Built-in LED',
+    subtitle: 'Blink onboard LED (D13) every 500 ms + Serial Monitor message',
+    badge: 'Arduino · C++',
+    boardId: 'uno',
+    language: 'cpp',
+    workspaceState: program(
+      [serialBegin()],
+      [
+        { type: 'nano_led', fields: { PIN: '13', STATE: 'HIGH' } },
+        delayMs(500),
+        { type: 'nano_led', fields: { PIN: '13', STATE: 'LOW' } },
+        delayMs(500),
+      ]
+    ),
+  },
+  {
     id: 'nano-ultrasonic-buzzer',
     title: 'Nano 1. Ultrasonic Distance & Buzzer Alert',
     subtitle: 'HC-SR04 (D9/D10) → Buzzer (D8), Status LED (D13), Serial Monitor',

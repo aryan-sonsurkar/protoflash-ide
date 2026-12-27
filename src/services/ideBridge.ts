@@ -45,6 +45,16 @@ export const TARGET_BOARDS: TargetBoardConfig[] = [
       'XIAO ESP32S3: LED_BUILTIN=GPIO21, analog A0–A5 = GPIO1–6, I2C D4/D5 = GPIO5/6, UART D6/D7 = GPIO43/44. Native USB (no CP210x): port appears as USB Serial/JTAG.',
   },
   {
+    id: 'uno',
+    name: 'Arduino',
+    shortName: 'Arduino',
+    fqbn: 'arduino:avr:uno',
+    description: 'Arduino Uno ATmega328P (C/C++ via arduino:avr)',
+    defaultBaud: 115200,
+    supportedLanguages: ['cpp'],
+    defaultLanguage: 'cpp',
+  },
+  {
     id: 'nano',
     name: 'Arduino Nano',
     shortName: 'Nano',
