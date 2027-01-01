@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0f1117;
+  --color-panel: #161922;
+  --color-card: #1c202b;
+  --color-edge: #2a2f3e;
+  --color-flame-start: #ffb800;
+  --color-flame-end: #ff6b00;
+  --color-flame: #ff851b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0f1117;
+  color: #e2e8f0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2f3e;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a4154;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.text-flame-grad {
+  background-image: linear-gradient(90deg, #ffb800, #ff6b00);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn-flame {
+  background-image: linear-gradient(135deg, #ffb800, #ff6b00);
+  color: #161922;
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+.btn-flame:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 24px -8px rgba(255, 133, 27, 0.65);
+}
+.btn-flame:active {
+  transform: translateY(1px);
+}
+
+.glow-active {
+  box-shadow: 0 0 0 1px rgba(255, 133, 27, 0.65),
+    0 0 22px -6px rgba(255, 133, 27, 0.5);
+}
+
+.canvas-grid {
+  background-image: radial-gradient(#2a2f3e 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fadeUp 0.18s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.animate-slide-up {
+  animation: slideUp 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out;
+}
