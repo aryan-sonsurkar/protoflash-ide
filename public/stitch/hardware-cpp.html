@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProtoFlash IDE — Hardware Workspace</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#e2e2eb",
+            "outline": "#a98a7d",
+            "surface-container": "#1e1f26",
+            "surface-bright": "#373940",
+            "primary-fixed-dim": "#ffb693",
+            "secondary": "#ffdb9d",
+            "on-surface-variant": "#e2bfb0",
+            "on-error": "#690005",
+            "surface-tint": "#ffb693",
+            "background": "#111319",
+            "on-secondary": "#412d00",
+            "outline-variant": "#5a4136",
+            "secondary-container": "#feb700",
+            "on-tertiary-container": "#003357",
+            "on-secondary-container": "#6b4b00",
+            "surface-container-highest": "#33343b",
+            "on-primary-fixed": "#351000",
+            "on-background": "#e2e2eb",
+            "surface-container-low": "#191b22",
+            "surface-variant": "#33343b",
+            "tertiary-fixed": "#d0e4ff",
+            "on-primary-container": "#572000",
+            "primary-fixed": "#ffdbcc",
+            "tertiary-container": "#059eff",
+            "tertiary": "#9ccaff",
+            "error": "#ffb4ab",
+            "on-tertiary": "#003257",
+            "on-primary-fixed-variant": "#7a3000",
+            "error-container": "#93000a",
+            "primary": "#ffb693",
+            "tertiary-fixed-dim": "#9ccaff",
+            "on-tertiary-fixed": "#001d35",
+            "inverse-primary": "#a04100",
+            "on-secondary-fixed": "#271900",
+            "surface": "#111319",
+            "surface-dim": "#111319",
+            "on-surface": "#e2e2eb",
+            "secondary-fixed": "#ffdea8",
+            "on-primary": "#561f00",
+            "on-error-container": "#ffdad6",
+            "secondary-fixed-dim": "#ffba20",
+            "primary-container": "#ff6b00",
+            "inverse-on-surface": "#2e3037",
+            "on-secondary-fixed-variant": "#5e4200",
+            "on-tertiary-fixed-variant": "#00497b",
+            "surface-container-lowest": "#0c0e14",
+            "surface-container-high": "#282a30"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "space-lg": "1.5rem",
+            "margin": "1.5rem",
+            "space-md": "1rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["JetBrains Mono"],
+            "title-lg": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "title-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-lg": ["JetBrains Mono"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .glow-amber:hover {
+      box-shadow: 0 0 16px rgba(255, 107, 0, 0.25);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0c0e14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282a30;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #373940;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- Persistent Top Toolbar -->
+<header class="bg-surface-container-low border-b border-outline-variant flex justify-between items-center w-full px-6 h-14 shrink-0">
+<!-- Left: Home/Back + Mode Badge -->
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out font-title-sm text-title-sm" type="button">
+<span>← Home</span>
+</button>
+<div class="h-4 w-px bg-outline-variant"></div>
+<div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-container/10 border border-primary-container/50 text-primary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[16px]">code</span>
+<span>Embedded C++</span>
+</div>
+</div>
+<!-- Center: Board & COM Port Dropdowns -->
+<div class="hidden md:flex items-center gap-3">
+<!-- Board Dropdown -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-[16px] text-primary absolute left-2.5 pointer-events-none">memory</span>
+<select aria-label="Select Board" class="bg-surface-container border border-outline-variant hover:border-primary-container/70 focus:border-primary-container focus:ring-0 rounded-xl pl-8 pr-8 py-1.5 font-label-md text-label-md text-on-surface cursor-pointer transition-all duration-150">
+<option selected="" value="esp32">ESP32</option>
+<option value="esp8266">ESP8266</option>
+<option value="arduino-uno">Arduino Uno</option>
+<option value="stm32">STM32 Nucleo</option>
+</select>
+</div>
+<!-- COM Port Dropdown -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-[16px] text-tertiary absolute left-2.5 pointer-events-none">usb</span>
+<select aria-label="Select COM Port" class="bg-surface-container border border-outline-variant hover:border-primary-container/70 focus:border-primary-container focus:ring-0 rounded-xl pl-8 pr-8 py-1.5 font-label-md text-label-md text-on-surface cursor-pointer transition-all duration-150">
+<option selected="" value="com3">COM3 (USB-SERIAL)</option>
+<option value="com4">COM4 (CP2102)</option>
+<option value="ttyusb0">/dev/ttyUSB0</option>
+</select>
+</div>
+</div>
+<!-- Right: Action Buttons & Verify & Flash -->
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out flex items-center justify-center" title="Save Sketch" type="button">
+<span class="material-symbols-outlined text-[20px]">save</span>
+</button>
+<button class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out flex items-center justify-center" title="Open Folder" type="button">
+<span class="material-symbols-outlined text-[20px]">folder_open</span>
+</button>
+<button class="p-2 rounded-lg bg-primary-container/15 text-primary border border-primary-container/40 hover:bg-primary-container/25 transition-all duration-150 ease-in-out flex items-center justify-center" id="toolbar-serial-toggle" title="Toggle Serial Monitor" type="button">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</button>
+<div class="h-5 w-px bg-outline-variant mx-1"></div>
+<button class="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-secondary-container to-primary-container text-on-secondary-fixed font-title-sm text-title-sm font-semibold glow-amber transition-all duration-150 ease-in-out cursor-pointer" id="flash-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span id="flash-btn-label">Verify &amp; Flash</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Area -->
+<main class="flex-1 flex flex-col min-h-0 bg-surface-container-lowest overflow-hidden">
+<!-- Editor Tab Bar -->
+<div class="flex items-center justify-between bg-surface-container-low border-b border-outline-variant px-4 h-9 shrink-0">
+<div class="flex items-center gap-1 h-full">
+<div class="flex items-center gap-2 px-3 h-full bg-surface-container-lowest border-t-2 border-t-primary-container border-r border-outline-variant text-on-surface font-label-md text-label-md">
+<span class="material-symbols-outlined text-[15px] text-tertiary">description</span>
+<span>main.cpp</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container ml-1" title="Saved"></span>
+</div>
+</div>
+<div class="flex items-center gap-4 font-label-sm text-label-sm text-on-surface-variant/70">
+<span>C++ (Arduino)</span>
+<span>UTF-8</span>
+<span>Ln 18, Col 1</span>
+</div>
+</div>
+<!-- Code Editor Canvas -->
+<div class="flex-1 overflow-auto flex bg-surface-container-lowest py-3 select-text">
+<!-- Line Numbers Gutter -->
+<div class="w-14 shrink-0 pr-4 text-right font-label-md text-label-md leading-6 text-on-surface-variant/40 select-none border-r border-outline-variant/30">
+<div>1</div>
+<div>2</div>
+<div>3</div>
+<div>4</div>
+<div>5</div>
+<div>6</div>
+<div>7</div>
+<div>8</div>
+<div>9</div>
+<div>10</div>
+<div>11</div>
+<div>12</div>
+<div>13</div>
+<div>14</div>
+<div>15</div>
+<div>16</div>
+<div>17</div>
+<div>18</div>
+</div>
+<!-- Syntax-Highlighted C++ Code -->
+<pre class="flex-1 pl-5 pr-6 font-label-md text-label-md leading-6 text-on-surface overflow-x-auto"><code><span class="text-primary">#include</span> <span class="text-secondary">&lt;Arduino.h&gt;</span>
+<span class="text-tertiary">const int</span> ANALOG_PIN = <span class="text-secondary-container">A0</span>;
+<span class="text-tertiary">const int</span> RELAY_PIN = <span class="text-secondary-container">5</span>;
+<span class="text-tertiary">void</span> <span class="text-secondary">setup</span>() {
+  Serial.<span class="text-secondary">begin</span>(<span class="text-primary">115200</span>);
+  <span class="text-secondary">pinMode</span>(RELAY_PIN, <span class="text-tertiary">OUTPUT</span>);
+}
+<span class="text-tertiary">void</span> <span class="text-secondary">loop</span>() {
+  <span class="text-tertiary">int</span> value = <span class="text-secondary">analogRead</span>(ANALOG_PIN);
+  Serial.<span class="text-secondary">printf</span>(<span class="text-primary">"[%lu] Analog A0 = %d -&gt; "</span>, <span class="text-secondary">millis</span>(), value);
+  <span class="text-primary">if</span> (value &gt; <span class="text-primary">500</span>) {
+    <span class="text-secondary">digitalWrite</span>(RELAY_PIN, <span class="text-tertiary">HIGH</span>);
+    Serial.<span class="text-secondary">println</span>(<span class="text-primary">"Relay ON"</span>);
+  } <span class="text-primary">else</span> {
+    <span class="text-secondary">digitalWrite</span>(RELAY_PIN, <span class="text-tertiary">LOW</span>);
+    Serial.<span class="text-secondary">println</span>(<span class="text-primary">"Relay OFF"</span>);
+  }
+  <span class="text-secondary">delay</span>(<span class="text-primary">1000</span>);
+}</code></pre>
+</div>
+</main>
+<!-- Bottom Collapsible Serial Monitor Panel -->
+<section class="bg-surface-container-low border-t border-outline-variant flex flex-col shrink-0 transition-all duration-150" id="serial-panel">
+<!-- Serial Monitor Header Bar -->
+<div class="flex items-center justify-between px-4 h-10 bg-surface-container border-b border-outline-variant shrink-0">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">terminal</span>
+<span class="font-title-sm text-title-sm text-on-surface">Serial Monitor</span>
+<span class="ml-2 px-1.5 py-0.5 rounded bg-primary-container/15 text-primary font-label-sm text-label-sm">Connected</span>
+</div>
+<div class="flex items-center gap-2.5">
+<select aria-label="Baud Rate" class="bg-surface-container-low border border-outline-variant rounded-lg px-2.5 py-1 font-label-sm text-label-sm text-on-surface focus:border-primary-container focus:ring-0 cursor-pointer">
+<option value="9600">9600 baud</option>
+<option selected="" value="115200">115200</option>
+<option value="921600">921600 baud</option>
+</select>
+<button class="px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant hover:border-primary-container/60 text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all duration-150" id="clear-serial-btn" type="button">
+          Clear
+        </button>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 flex items-center justify-center" id="collapse-serial-btn" title="Collapse Serial Monitor" type="button">
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150" id="collapse-chevron">keyboard_arrow_down</span>
+</button>
+</div>
+</div>
+<!-- Serial Monitor Body (Collapsible) -->
+<div class="flex flex-col h-48" id="serial-body">
+<!-- Monospace Log Output -->
+<div class="flex-1 overflow-y-auto px-4 py-2.5 font-label-md text-label-md leading-5 text-on-surface-variant space-y-1 select-text bg-surface-container-lowest/60" id="serial-log">
+<div><span class="text-on-surface-variant/50">[20:14:00]</span> <span class="text-tertiary">ESP32 Booting... Serial initialized at 115200 baud.</span></div>
+<div><span class="text-on-surface-variant/50">[20:14:01]</span> Analog A0 = 488 -&gt; <span class="text-on-surface-variant">Relay OFF</span></div>
+<div><span class="text-on-surface-variant/50">[20:14:02]</span> Analog A0 = 642 -&gt; <span class="text-secondary-container font-medium">Relay ON</span></div>
+<div><span class="text-on-surface-variant/50">[20:14:03]</span> Analog A0 = 651 -&gt; <span class="text-secondary-container font-medium">Relay ON</span></div>
+</div>
+<!-- Command Input Bar -->
+<form class="flex items-center gap-2 px-4 py-2 bg-surface-container-low border-t border-outline-variant shrink-0" id="serial-form">
+<input class="flex-1 bg-surface-container-lowest border border-outline-variant focus:border-primary-container focus:ring-0 rounded-xl px-3 py-1.5 font-label-md text-label-md text-on-surface placeholder:text-on-surface-variant/50 transition-all duration-150" id="serial-input" placeholder="Send serial command..." type="text"/>
+<button class="px-4 py-1.5 rounded-xl bg-surface-container border border-outline-variant hover:border-primary-container text-on-surface font-title-sm text-title-sm transition-all duration-150 cursor-pointer" type="submit">
+          Send
+        </button>
+</form>
+</div>
+</section>
+<script>
+    const serialBody = document.getElementById('serial-body');
+    const collapseBtn = document.getElementById('collapse-serial-btn');
+    const collapseChevron = document.getElementById('collapse-chevron');
+    const toolbarSerialToggle = document.getElementById('toolbar-serial-toggle');
+    const clearBtn = document.getElementById('clear-serial-btn');
+    const serialLog = document.getElementById('serial-log');
+    const serialForm = document.getElementById('serial-form');
+    const serialInput = document.getElementById('serial-input');
+    const flashBtn = document.getElementById('flash-btn');
+    const flashBtnLabel = document.getElementById('flash-btn-label');
+
+    let isSerialOpen = true;
+
+    function toggleSerialPanel() {
+      isSerialOpen = !isSerialOpen;
+      if (isSerialOpen) {
+        serialBody.classList.remove('hidden');
+        collapseChevron.style.transform = 'rotate(0deg)';
+        toolbarSerialToggle.classList.add('bg-primary-container/15', 'text-primary', 'border-primary-container/40');
+        toolbarSerialToggle.classList.remove('text-on-surface-variant');
+      } else {
+        serialBody.classList.add('hidden');
+        collapseChevron.style.transform = 'rotate(180deg)';
+        toolbarSerialToggle.classList.remove('bg-primary-container/15', 'text-primary', 'border-primary-container/40');
+        toolbarSerialToggle.classList.add('text-on-surface-variant');
+      }
+    }
+
+    collapseBtn.addEventListener('click', toggleSerialPanel);
+    toolbarSerialToggle.addEventListener('click', toggleSerialPanel);
+
+    clearBtn.addEventListener('click', () => {
+      serialLog.innerHTML = '';
+    });
+
+    serialForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const cmd = serialInput.value.trim();
+      if (!cmd) return;
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const entry = document.createElement('div');
+      entry.innerHTML = `<span class="text-on-surface-variant/50">[${timeStr}]</span> <span class="text-primary">&gt; ${cmd.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>`;
+      serialLog.appendChild(entry);
+      serialLog.scrollTop = serialLog.scrollHeight;
+      serialInput.value = '';
+    });
+
+    flashBtn.addEventListener('click', () => {
+      if (flashBtn.disabled) return;
+      flashBtn.disabled = true;
+      flashBtnLabel.textContent = 'Flashing...';
+      setTimeout(() => {
+        flashBtnLabel.textContent = 'Verify & Flash';
+        flashBtn.disabled = false;
+      }, 1500);
+    });
+  </script>
+</body></html>

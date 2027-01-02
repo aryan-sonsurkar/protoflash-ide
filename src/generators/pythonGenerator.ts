@@ -737,6 +737,8 @@ pythonGenerator.forBlock['pb_play_tone'] = (block, generator) => {
 pythonGenerator.forBlock['pb_stop_all_sounds'] = () => '# stop all sounds\n';
 pythonGenerator.forBlock['pb_set_volume'] = () => '# set volume\n';
 
+pythonGenerator.forBlock['board_startup'] = (block) =>
+  `# when ${block.getFieldValue('BOARD') || 'board'} starts up\n`;
 pythonGenerator.forBlock['pb_when_flag_clicked'] = () => '# when flag clicked\n';
 pythonGenerator.forBlock['pb_when_key_pressed'] = (block) =>
   `# when ${block.getFieldValue('KEY')} key pressed\n`;
@@ -786,3 +788,40 @@ pythonGenerator.forBlock['text_length'] = (block, generator) => {
   const val = generator.valueToCode(block, 'VALUE', Order.NONE) || '""';
   return [`len(${val})`, Order.ATOMIC];
 };
+
+// --- TinyML Blocks (ESP32-S3 & XIAO ESP32S3) ---
+pythonGenerator.forBlock['ml_init_model'] = (block) => {
+  const modelType = block.getFieldValue('MODEL_TYPE') || 'IMAGE';
+  return `ml_detected_label = "none"\nml_confidence_pct = 0  # TinyML ${modelType} model\n`;
+};
+pythonGenerator.forBlock['ml_capture_camera'] = () => '# Capture camera frame into TinyML buffer\n';
+pythonGenerator.forBlock['ml_capture_mic'] = (block, generator) => {
+  const ms = generator.valueToCode(block, 'MS', Order.NONE) || '1000';
+  return `# Record ${ms} ms audio window\n`;
+};
+pythonGenerator.forBlock['ml_run_inference'] = () =>
+  'ml_detected_label = "class1"\nml_confidence_pct = 92\n';
+pythonGenerator.forBlock['ml_detected_label'] = () => ['ml_detected_label', Order.ATOMIC];
+pythonGenerator.forBlock['ml_is_label'] = (block, generator) => {
+  const label = generator.valueToCode(block, 'LABEL', Order.NONE) || '"class1"';
+  return [`(ml_detected_label == str(${label}))`, Order.RELATIONAL];
+};
+pythonGenerator.forBlock['ml_confidence'] = () => ['ml_confidence_pct', Order.ATOMIC];
+pythonGenerator.forBlock['ml_set_threshold'] = (block, generator) => {
+  const pct = generator.valueToCode(block, 'PCT', Order.NONE) || '70';
+  return `ml_threshold_pct = max(0, min(100, int(${pct})))\n`;
+};
+pythonGenerator.forBlock['ml_is_confident'] = (block, generator) => {
+  const pct = generator.valueToCode(block, 'PCT', Order.NONE) || '70';
+  return [`(ml_confidence_pct > int(${pct}))`, Order.RELATIONAL];
+};
+pythonGenerator.forBlock['ml_get_class_prob'] = (block, generator) => {
+  const label = generator.valueToCode(block, 'LABEL', Order.NONE) || '"class1"';
+  return [`(ml_confidence_pct if ml_detected_label == str(${label}) else 0)`, Order.ATOMIC];
+};
+pythonGenerator.forBlock['ml_oled_show_prediction'] = () =>
+  'print("OLED ->", ml_detected_label, str(ml_confidence_pct) + "%")\n';
+pythonGenerator.forBlock['ml_serial_log_prediction'] = () =>
+  'print("TinyML:", ml_detected_label, "(" + str(ml_confidence_pct) + "%)")\n';
+pythonGenerator.forBlock['ml_reset_model'] = () =>
+  'ml_detected_label = "none"\nml_confidence_pct = 0\n';

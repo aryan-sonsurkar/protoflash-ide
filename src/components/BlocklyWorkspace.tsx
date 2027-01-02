@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef, forwardRef } from 'react';
 import * as Blockly from 'blockly';
-import { registerProtoFlashBlocks } from '../blockly/blocks';
+import { registerProtoFlashBlocks, setActiveBlockTargetBoard } from '../blockly/blocks';
 import { getToolboxForTarget } from '../blockly/toolbox';
 import { protoflashDarkTheme, protoflashLightTheme } from '../blockly/theme';
 import { generateCppCode } from '../generators/cppGenerator';
@@ -25,12 +25,13 @@ interface BlocklyWorkspaceProps {
   targetBoard: TargetBoard;
   language: CodeLanguage;
   initialState?: Record<string, unknown>;
+  customToolbox?: Blockly.utils.toolbox.ToolboxDefinition;
   onCodeChange: (code: string, state: Record<string, unknown>) => void;
   onZoomChange?: (percent: number) => void;
 }
 
 export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorkspaceProps>(
-  ({ theme, targetBoard, language, initialState, onCodeChange, onZoomChange }, ref) => {
+  ({ theme, targetBoard, language, initialState, customToolbox, onCodeChange, onZoomChange }, ref) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
     const onCodeChangeRef = useRef(onCodeChange);
@@ -63,6 +64,7 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
         }
         const code = runGenerate(ws);
         const saved = Blockly.serialization.workspaces.save(ws);
+        Blockly.svgResize(ws);
         onCodeChangeRef.current(code, saved);
       },
       getState() {
@@ -83,6 +85,7 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
         Blockly.serialization.workspaces.load(defaultState, ws);
         const code = runGenerate(ws);
         const saved = Blockly.serialization.workspaces.save(ws);
+        Blockly.svgResize(ws);
         onCodeChangeRef.current(code, saved);
       },
       generateCode() {
@@ -121,10 +124,11 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
 
     useEffect(() => {
       if (!containerRef.current) return;
+      setActiveBlockTargetBoard(targetBoard);
       registerProtoFlashBlocks();
 
       const ws = Blockly.inject(containerRef.current, {
-        toolbox: getToolboxForTarget(targetBoard),
+        toolbox: customToolbox ?? getToolboxForTarget(targetBoard),
         theme: theme === 'dark' ? protoflashDarkTheme : protoflashLightTheme,
         zoom: {
           controls: false,
@@ -182,13 +186,14 @@ export const BlocklyWorkspace = forwardRef<BlocklyWorkspaceHandle, BlocklyWorksp
     }, [theme]);
 
     useEffect(() => {
+      setActiveBlockTargetBoard(targetBoard);
       const ws = workspaceRef.current;
       if (!ws) return;
-      ws.updateToolbox(getToolboxForTarget(targetBoard));
+      ws.updateToolbox(customToolbox ?? getToolboxForTarget(targetBoard));
       const code = runGenerate(ws);
       const saved = Blockly.serialization.workspaces.save(ws);
       onCodeChangeRef.current(code, saved);
-    }, [targetBoard, language]);
+    }, [targetBoard, language, customToolbox]);
 
     return <div ref={containerRef} className="blockly-canvas" />;
   }

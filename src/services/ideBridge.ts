@@ -18,16 +18,29 @@ import type {
 export const TARGET_BOARDS: TargetBoardConfig[] = [
   {
     id: 'esp32',
-    name: 'ESP32 Board',
+    name: 'ESP32',
     shortName: 'ESP32',
     fqbn: 'esp32:esp32:esp32',
-    description: 'ESP32 Board — our big classroom board with Wi-Fi (blocks & Python/C++)',
+    description: 'ESP32 DevKit — classic Wi-Fi & BLE board (blocks & Python/C++)',
     defaultBaud: 115200,
     supportedLanguages: ['cpp', 'python'],
     defaultLanguage: 'cpp',
     otaCapable: true,
     defaultLedPin: '2',
-    pinoutNote: 'IOT-FUNDA ESP32: onboard LED on GPIO2, USB via CP2102/CH340.',
+    pinoutNote: 'ESP32: onboard LED on GPIO2, USB via CP2102/CH340.',
+  },
+  {
+    id: 'esp32s3',
+    name: 'ESP32-S3',
+    shortName: 'ESP32-S3',
+    fqbn: 'esp32:esp32:esp32s3',
+    description: 'ESP32-S3 Dev Module — AI vector instructions, native USB & TinyML',
+    defaultBaud: 115200,
+    supportedLanguages: ['cpp', 'python'],
+    defaultLanguage: 'cpp',
+    otaCapable: true,
+    defaultLedPin: '48',
+    pinoutNote: 'ESP32-S3: native USB-OTG, RGB/LED on GPIO48, TinyML ready.',
   },
   {
     id: 'xiao-esp32',
@@ -136,8 +149,11 @@ export async function fetchBoardProfiles(): Promise<BoardProfile[]> {
 }
 
 export async function fetchSerialPorts(dryRun: boolean): Promise<SerialPortInfo[]> {
-  if (dryRun || !isTauriRuntime()) {
+  if (dryRun) {
     return MOCK_PORTS;
+  }
+  if (!isTauriRuntime()) {
+    return [];
   }
   return invoke<SerialPortInfo[]>('list_serial_ports');
 }

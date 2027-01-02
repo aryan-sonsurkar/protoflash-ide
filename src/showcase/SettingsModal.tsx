@@ -2,12 +2,15 @@ import { useState } from 'react';
 import { FolderOpen, X } from 'lucide-react';
 import { Dropdown, Modal } from './ui';
 
+export type ThemePref = 'System' | 'Light' | 'Dark';
+
 interface SettingsModalProps {
+  themePref: ThemePref;
+  onThemeChange: (pref: ThemePref) => void;
   onClose: () => void;
 }
 
-export function SettingsModal({ onClose }: SettingsModalProps) {
-  const [theme, setTheme] = useState('Dark');
+export function SettingsModal({ themePref, onThemeChange, onClose }: SettingsModalProps) {
   const [fontSize, setFontSize] = useState('13 px');
   const [cliPath, setCliPath] = useState('C:\\Program Files\\Arduino CLI\\arduino-cli.exe');
   const [autoDetect, setAutoDetect] = useState(true);
@@ -33,9 +36,9 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             <p className="text-xs text-slate-500">Interface appearance</p>
           </div>
           <Dropdown
-            value={theme}
-            options={['Dark', 'Light', 'System']}
-            onChange={setTheme}
+            value={themePref}
+            options={['System', 'Light', 'Dark']}
+            onChange={(val) => onThemeChange(val as ThemePref)}
             className="w-40"
           />
         </div>

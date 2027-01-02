@@ -1,10 +1,34 @@
 @import "tailwindcss";
 
+:root {
+  --pf-ink: #f8fafc;
+  --pf-panel: #ffffff;
+  --pf-card: #ffffff;
+  --pf-edge: #e2e8f0;
+  --pf-hover: #f1f5f9;
+  --pf-text: #0f172a;
+  --pf-text-sub: #334155;
+  --pf-text-muted: #64748b;
+  --pf-grid: #cbd5e1;
+}
+
+html.dark {
+  --pf-ink: #0f1117;
+  --pf-panel: #161922;
+  --pf-card: #1c202b;
+  --pf-edge: #2a2f3e;
+  --pf-hover: #1e2330;
+  --pf-text: #f1f5f9;
+  --pf-text-sub: #cbd5e1;
+  --pf-text-muted: #94a3b8;
+  --pf-grid: #2a2f3e;
+}
+
 @theme {
-  --color-ink: #0f1117;
-  --color-panel: #161922;
-  --color-card: #1c202b;
-  --color-edge: #2a2f3e;
+  --color-ink: var(--pf-ink);
+  --color-panel: var(--pf-panel);
+  --color-card: var(--pf-card);
+  --color-edge: var(--pf-edge);
   --color-flame-start: #ffb800;
   --color-flame-end: #ff6b00;
   --color-flame: #ff851b;
@@ -18,12 +42,40 @@ body,
 
 body {
   margin: 0;
-  background: #0f1117;
-  color: #e2e8f0;
+  background: var(--pf-ink);
+  color: var(--pf-text);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   overflow: hidden;
   user-select: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Light theme readability mappings for shared slate utility classes */
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #0f172a !important;
+}
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+html.light .hover\:bg-\[\#1E2330\]:hover,
+html.light .bg-\[\#1E2330\] {
+  background-color: #f1f5f9 !important;
+}
+html.light .bg-\[\#141824\] {
+  background-color: #f1f5f9 !important;
+}
+html.light .shadow-black\/40,
+html.light .shadow-black\/25,
+html.light .shadow-black\/20 {
+  --tw-shadow-color: rgba(15, 23, 42, 0.08);
 }
 
 ::-webkit-scrollbar {
@@ -31,11 +83,11 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2f3e;
+  background: var(--pf-edge);
   border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4154;
+  background: #94a3b8;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -67,8 +119,52 @@ body {
 }
 
 .canvas-grid {
-  background-image: radial-gradient(#2a2f3e 1px, transparent 1px);
+  background-image: radial-gradient(var(--pf-grid) 1px, transparent 1px);
   background-size: 24px 24px;
+}
+
+.blockly-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.blocklyFlyoutScrollbar {
+  display: none !important;
+}
+
+.blocklyToolboxDiv {
+  padding: 10px 8px;
+  border-right: 2px solid var(--pf-edge);
+  box-shadow: inset -1px 0 0 rgba(255, 133, 27, 0.08);
+}
+
+.blocklyTreeRow {
+  height: auto !important;
+  min-height: 36px;
+  padding: 6px 12px !important;
+  margin: 3px 2px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.blocklyTreeRow:hover {
+  border-color: rgba(255, 133, 27, 0.35);
+}
+
+.blocklyTreeSelected {
+  border-color: rgba(255, 133, 27, 0.7) !important;
+  box-shadow: 0 2px 10px -4px rgba(255, 133, 27, 0.45);
+}
+
+.blocklyTreeLabel {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
 }
 
 @keyframes fadeUp {

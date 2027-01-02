@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProtoFlash IDE — Launcher</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#271900",
+            "surface": "#111319",
+            "on-secondary-container": "#6b4b00",
+            "surface-container-low": "#191b22",
+            "secondary-fixed-dim": "#ffba20",
+            "on-tertiary-fixed": "#001d35",
+            "surface-variant": "#33343b",
+            "error": "#ffb4ab",
+            "on-error-container": "#ffdad6",
+            "surface-bright": "#373940",
+            "on-background": "#e2e2eb",
+            "outline": "#a98a7d",
+            "on-tertiary-container": "#003357",
+            "inverse-surface": "#e2e2eb",
+            "secondary-fixed": "#ffdea8",
+            "on-primary-container": "#572000",
+            "surface-container-lowest": "#0c0e14",
+            "inverse-on-surface": "#2e3037",
+            "primary-container": "#ff6b00",
+            "on-secondary": "#412d00",
+            "on-surface": "#e2e2eb",
+            "outline-variant": "#5a4136",
+            "tertiary-container": "#059eff",
+            "surface-container": "#1e1f26",
+            "primary-fixed-dim": "#ffb693",
+            "on-tertiary-fixed-variant": "#00497b",
+            "background": "#111319",
+            "on-error": "#690005",
+            "surface-tint": "#ffb693",
+            "secondary-container": "#feb700",
+            "tertiary": "#9ccaff",
+            "surface-dim": "#111319",
+            "tertiary-fixed": "#d0e4ff",
+            "on-secondary-fixed-variant": "#5e4200",
+            "surface-container-highest": "#33343b",
+            "surface-container-high": "#282a30",
+            "primary": "#ffb693",
+            "on-primary-fixed-variant": "#7a3000",
+            "primary-fixed": "#ffdbcc",
+            "inverse-primary": "#a04100",
+            "tertiary-fixed-dim": "#9ccaff",
+            "error-container": "#93000a",
+            "on-tertiary": "#003257",
+            "secondary": "#ffdb9d",
+            "on-primary": "#561f00",
+            "on-primary-fixed": "#351000",
+            "on-surface-variant": "#e2bfb0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "title-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "500" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tile-interactive {
+      transition: all 150ms ease-in-out;
+    }
+    .tile-interactive:hover {
+      border-color: #ff6b00;
+      box-shadow: 0 0 18px rgba(255, 107, 0, 0.16);
+      transform: translateY(-1px);
+    }
+    .tile-interactive:active {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-surface">
+<!-- Top Header Bar -->
+<header class="w-full h-14 px-6 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant flex justify-between items-center shrink-0">
+<!-- Left: Settings Gear Icon Button -->
+<div class="flex items-center">
+<button aria-label="Settings" class="w-9 h-9 rounded-xl flex items-center justify-center text-on-surface-variant dark:text-on-surface-variant hover:bg-surface-container-high dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-on-surface transition-all duration-150 ease-in-out border border-transparent hover:border-outline-variant" onclick="showToast('Opening ProtoFlash IDE Preferences...')" type="button">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+</button>
+</div>
+<!-- Center: Subtle Title -->
+<div class="hidden sm:flex items-center gap-2">
+<span class="font-label-md text-label-md text-on-surface-variant/80 tracking-wide">ProtoFlash — Fast Prototyping IDE</span>
+</div>
+<!-- Right: Custom ProtoFlash Logo Emblem + Wordmark -->
+<div class="flex items-center gap-2.5">
+<img alt="ProtoFlash Logo Emblem" class="w-8 h-8 rounded-xl object-cover border border-outline-variant/60" src="https://lh3.googleusercontent.com/aida/ALJJyrAGldpoRF10qNYrARhjMi6GXVhqnO0aEUVeoxSeAE5U-Kr3ymSCc1p-WgKeHkeXvSK82i2zE2kFWZlzj_lOpq4FqdxoLfiGH2sHPO79Of_RsyQyWpfZcFbodhFipLwa767GO5bnZDArrE43LBhluSoHu5150bkhqJRXcNTBfXK9Mowm7NQEpMh-QeCcLfxQgmv4QWwaKyPnRCpyy3JrL92sZy5WP4FyGkRB9dY5lSk"/>
+<span class="font-title-lg text-title-lg font-semibold bg-gradient-to-r from-secondary-container to-primary-container bg-clip-text text-transparent">
+        ProtoFlash
+      </span>
+</div>
+</header>
+<!-- Main Centered Launcher Canvas -->
+<main class="flex-1 flex items-center justify-center p-6 md:p-8">
+<div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Left Card: Hardware Programming (7 columns on lg) -->
+<section class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-full p-6 md:p-7 flex flex-col justify-between">
+<!-- Card Header -->
+<div class="flex items-start justify-between gap-4 mb-6">
+<div>
+<div class="flex items-center gap-2.5 mb-1">
+<span class="material-symbols-outlined text-primary-container text-[22px]">developer_board</span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Hardware Programming</h1>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Flash firmware onto microcontrollers</p>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant text-secondary">
+            MCU / EDGE
+          </span>
+</div>
+<!-- Two-Column Split: Block-Based & Text-Based -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5 flex-1">
+<!-- Column 1: BLOCK-BASED -->
+<div class="flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">BLOCK-BASED</h2>
+</div>
+<button class="tile-interactive group flex-1 text-left bg-surface-container-low border border-outline-variant rounded-xl p-5 flex flex-col justify-between min-h-[180px]" onclick="launchWorkspace('Hardware — Blocks')" type="button">
+<div class="flex items-start justify-between w-full">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-secondary-container group-hover:text-primary-container transition-colors">
+<span class="material-symbols-outlined text-[24px]">extension</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/50 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all">arrow_forward</span>
+</div>
+<div class="mt-6">
+<h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors">Blocks</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Visual drag-and-drop logic</p>
+</div>
+</button>
+</div>
+<!-- Column 2: TEXT-BASED -->
+<div class="flex flex-col">
+<div class="flex items-center gap-2 mb-3">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">TEXT-BASED</h2>
+</div>
+<div class="flex flex-col gap-3 flex-1 justify-between">
+<!-- Tile 1: Python / MicroPython -->
+<button class="tile-interactive group text-left bg-surface-container-low border border-outline-variant rounded-xl p-3.5 flex items-center gap-3.5" onclick="launchWorkspace('Hardware — Python / MicroPython')" type="button">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-secondary-container group-hover:text-primary-container shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[20px]">terminal</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-sm text-title-sm text-on-surface group-hover:text-primary transition-colors truncate">Python / MicroPython</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Script hardware in Python</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward</span>
+</button>
+<!-- Tile 2: Embedded C++ -->
+<button class="tile-interactive group text-left bg-surface-container-low border border-outline-variant rounded-xl p-3.5 flex items-center gap-3.5" onclick="launchWorkspace('Hardware — Embedded C++')" type="button">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-tertiary group-hover:text-primary-container shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[20px]">memory</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-sm text-title-sm text-on-surface group-hover:text-primary transition-colors truncate">Embedded C++</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Arduino-style sketch coding</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward</span>
+</button>
+<!-- Tile 3: Machine Learning (TinyML) -->
+<button class="tile-interactive group text-left bg-surface-container-low border border-outline-variant rounded-xl p-3.5 flex items-center gap-3.5" onclick="launchWorkspace('Hardware — Machine Learning (TinyML)')" type="button">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary group-hover:text-primary-container shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[20px]">neurology</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-sm text-title-sm text-on-surface group-hover:text-primary transition-colors truncate">Machine Learning (TinyML)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Run models on-device</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Card: Software Programming (5 columns on lg) -->
+<section class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-full p-6 md:p-7 flex flex-col justify-between">
+<!-- Card Header -->
+<div class="flex items-start justify-between gap-4 mb-6">
+<div>
+<div class="flex items-center gap-2.5 mb-1">
+<span class="material-symbols-outlined text-secondary-container text-[22px]">code</span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Software Programming</h1>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Build scripts, tools &amp; AI apps</p>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant text-tertiary">
+            HOST / AI
+          </span>
+</div>
+<!-- Three Direct Clickable Tiles -->
+<div class="flex flex-col gap-3.5 flex-1 justify-between">
+<!-- Tile 1: Python -->
+<button class="tile-interactive group text-left bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-4 flex-1" onclick="launchWorkspace('Software — Python')" type="button">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-secondary-container group-hover:text-primary-container shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[22px]">terminal</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors">Python</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Rapid scripting &amp; automation</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward</span>
+</button>
+<!-- Tile 2: Embedded C++ -->
+<button class="tile-interactive group text-left bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-4 flex-1" onclick="launchWorkspace('Software — Embedded C++')" type="button">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-tertiary group-hover:text-primary-container shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[22px]">code</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors">Embedded C++</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">High-performance native tools</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward</span>
+</button>
+<!-- Tile 3: Machine Learning (ML) -->
+<button class="tile-interactive group text-left bg-surface-container-low border border-outline-variant rounded-xl p-4 flex items-center gap-4 flex-1" onclick="launchWorkspace('Software — Machine Learning (ML)')" type="button">
+<div class="w-11 h-11 rounded-xl bg-surface-container-high border border-outline-variant flex items-center justify-center text-primary group-hover:text-primary-container shrink-0 transition-colors">
+<span class="material-symbols-outlined text-[22px]">psychology</span>
+</div>
+<div class="flex-1 min-w-0">
+<h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors">Machine Learning (ML)</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Train &amp; evaluate AI models</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant/40 group-hover:text-primary-container group-hover:translate-x-0.5 transition-all shrink-0">arrow_forward</span>
+</button>
+</div>
+</section>
+</div>
+</main>
+<!-- Subtle Status Toast for Interactive Feedback -->
+<div class="fixed bottom-5 right-5 px-4 py-2.5 rounded-xl bg-surface-container-high border border-primary-container/60 text-on-surface font-label-md text-label-md flex items-center gap-2.5 opacity-0 pointer-events-none transition-opacity duration-200" id="launcher-toast">
+<span class="material-symbols-outlined text-primary-container text-[18px]">bolt</span>
+<span id="launcher-toast-text">Initializing workspace...</span>
+</div>
+<script>
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('launcher-toast');
+      const text = document.getElementById('launcher-toast-text');
+      text.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function launchWorkspace(mode) {
+      showToast(`Launching ${mode}...`);
+    }
+  </script>
+</body></html>

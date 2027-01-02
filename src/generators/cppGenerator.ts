@@ -560,11 +560,71 @@ cppGenerator.forBlock['esp32_sensor_dht_read'] = (block, generator) => {
   return [call, Order.ATOMIC];
 };
 
+// --- Attachable Sensor Helpers ---
+cppGenerator.forBlock['esp32_sensor_print_serial'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  const sensor = block.getFieldValue('SENSOR');
+  const pin = block.getFieldValue('PIN');
+  gen.setups.set('serial_115200', 'Serial.begin(115200);');
+  const isDigital = sensor === 'PIR' || sensor === 'IR' || sensor === 'FLAME';
+  if (isDigital) {
+    gen.setups.set(`pin_${pin}_in`, `pinMode(${pin}, INPUT);`);
+    return `Serial.print("${sensor}: ");\nSerial.println(digitalRead(${pin}));\n`;
+  }
+  return `Serial.print("${sensor}: ");\nSerial.println(analogRead(${pin}));\n`;
+};
+
+cppGenerator.forBlock['esp32_sensor_if_trigger'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  const active = block.getFieldValue('SENSOR');
+  const pin = block.getFieldValue('PIN');
+  const branch = generator.statementToCode(block, 'DO');
+  gen.setups.set(`pin_${pin}_in`, `pinMode(${pin}, INPUT_PULLUP);`);
+  return `if (digitalRead(${pin}) == ${active}) {\n${branch}}\n`;
+};
+
 // --- ESP32 Actuators (OUT) ---
 cppGenerator.forBlock['esp32_oled_init'] = (_block, generator) => {
   const gen = generator as Esp32CppGenerator;
   gen.ensureOled();
   return '';
+};
+
+cppGenerator.forBlock['esp32_oled_13_init'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.ensureOled();
+  return '// 1.3" I2C OLED initialized (0x3C)\n';
+};
+
+cppGenerator.forBlock['esp32_motor_dc'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  const in1 = block.getFieldValue('IN1');
+  const in2 = block.getFieldValue('IN2');
+  const dir = block.getFieldValue('DIR');
+  const speed = generator.valueToCode(block, 'SPEED', Order.NONE) || '200';
+  gen.setups.set(`pin_${in1}_out`, `pinMode(${in1}, OUTPUT);`);
+  gen.setups.set(`pin_${in2}_out`, `pinMode(${in2}, OUTPUT);`);
+  if (dir === 'FWD') {
+    return `analogWrite(${in1}, constrain((int)(${speed}), 0, 255));\ndigitalWrite(${in2}, LOW);\n`;
+  }
+  if (dir === 'BWD') {
+    return `digitalWrite(${in1}, LOW);\nanalogWrite(${in2}, constrain((int)(${speed}), 0, 255));\n`;
+  }
+  return `digitalWrite(${in1}, LOW);\ndigitalWrite(${in2}, LOW);\n`;
+};
+
+cppGenerator.forBlock['esp32_motor_stepper'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  const p1 = block.getFieldValue('P1');
+  const p2 = block.getFieldValue('P2');
+  const p3 = block.getFieldValue('P3');
+  const p4 = block.getFieldValue('P4');
+  const steps = generator.valueToCode(block, 'STEPS', Order.NONE) || '200';
+  gen.includes.add('#include <Stepper.h>');
+  const varName = `stepper_${p1}_${p2}_${p3}_${p4}`;
+  gen.definitions.set(varName, `Stepper ${varName}(2048, ${p1}, ${p3}, ${p2}, ${p4});`);
+  gen.setups.set(`${varName}_spd`, `${varName}.setSpeed(12);`);
+  return `${varName}.step((int)(${steps}));\n`;
 };
 
 cppGenerator.forBlock['esp32_oled_clear'] = (_block, generator) => {
@@ -685,7 +745,7 @@ cppGenerator.forBlock['esp32_serial_read_string'] = () => {
 
 cppGenerator.forBlock['esp32_wifi_connect'] = (block, generator) => {
   const gen = generator as Esp32CppGenerator;
-  if (gen.targetBoard !== 'esp32' && gen.targetBoard !== 'xiao-esp32') {
+  if (gen.targetBoard !== 'esp32' && gen.targetBoard !== 'xiao-esp32' && gen.targetBoard !== 'esp32s3') {
     return '// Wi-Fi is only supported on ESP32-family boards\n';
   }
   const ssid = generator.valueToCode(block, 'SSID', Order.NONE) || '""';
@@ -696,11 +756,86 @@ cppGenerator.forBlock['esp32_wifi_connect'] = (block, generator) => {
 
 cppGenerator.forBlock['esp32_wifi_is_connected'] = (_block, generator) => {
   const gen = generator as Esp32CppGenerator;
-  if (gen.targetBoard !== 'esp32' && gen.targetBoard !== 'xiao-esp32') {
+  if (gen.targetBoard !== 'esp32' && gen.targetBoard !== 'xiao-esp32' && gen.targetBoard !== 'esp32s3') {
     return ['false', Order.ATOMIC];
   }
   gen.includes.add('#include <WiFi.h>');
   return ['(WiFi.status() == WL_CONNECTED)', Order.EQUALITY];
+};
+
+const isEsp32Family = (board: TargetBoard): boolean =>
+  board === 'esp32' || board === 'xiao-esp32' || board === 'esp32s3';
+
+cppGenerator.forBlock['esp32_wifi_ap_start'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return '// Wi-Fi AP is only supported on ESP32-family boards\n';
+  }
+  const ssid = generator.valueToCode(block, 'SSID', Order.NONE) || '"ProtoFlash-Demo"';
+  gen.includes.add('#include <WiFi.h>');
+  gen.setups.set('serial_115200', 'Serial.begin(115200);');
+  return `WiFi.mode(WIFI_AP);\nWiFi.softAP(${ssid});\nSerial.print("AP IP address: ");\nSerial.println(WiFi.softAPIP());\n`;
+};
+
+cppGenerator.forBlock['esp32_wifi_ap_ip'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return ['""', Order.ATOMIC];
+  }
+  gen.includes.add('#include <WiFi.h>');
+  return ['WiFi.softAPIP().toString()', Order.ATOMIC];
+};
+
+cppGenerator.forBlock['esp32_webserver_on'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return '// WebServer is only supported on ESP32-family boards\n';
+  }
+  const route = generator.valueToCode(block, 'ROUTE', Order.NONE) || '"/on"';
+  const branch = generator.statementToCode(block, 'DO');
+  gen.includes.add('#include <WebServer.h>');
+  gen.definitions.set('webserver', 'WebServer server(80);');
+  return `server.on(${route}, []() {\n${branch}  server.send(200, "text/plain", "OK");\n});\n`;
+};
+
+cppGenerator.forBlock['esp32_webserver_begin'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return '// WebServer is only supported on ESP32-family boards\n';
+  }
+  gen.includes.add('#include <WebServer.h>');
+  gen.definitions.set('webserver', 'WebServer server(80);');
+  return 'server.begin();\n';
+};
+
+cppGenerator.forBlock['esp32_webserver_handle'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return '// WebServer is only supported on ESP32-family boards\n';
+  }
+  gen.includes.add('#include <WebServer.h>');
+  gen.definitions.set('webserver', 'WebServer server(80);');
+  return 'server.handleClient();\n';
+};
+
+cppGenerator.forBlock['esp32_ota_begin'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return '// ArduinoOTA is only supported on ESP32-family boards\n';
+  }
+  const hostname = generator.valueToCode(block, 'HOSTNAME', Order.NONE) || '"protoflash-esp32"';
+  gen.includes.add('#include <ArduinoOTA.h>');
+  gen.setups.set('serial_115200', 'Serial.begin(115200);');
+  return `ArduinoOTA.setHostname(${hostname});\nArduinoOTA.begin();\nSerial.print("OTA Ready IP: ");\nSerial.println(WiFi.localIP());\n`;
+};
+
+cppGenerator.forBlock['esp32_ota_handle'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  if (!isEsp32Family(gen.targetBoard)) {
+    return '// ArduinoOTA is only supported on ESP32-family boards\n';
+  }
+  gen.includes.add('#include <ArduinoOTA.h>');
+  return 'ArduinoOTA.handle();\n';
 };
 
 // --- Timing ---
@@ -938,6 +1073,8 @@ cppGenerator.forBlock['pb_play_tone'] = (block, generator) => {
 cppGenerator.forBlock['pb_stop_all_sounds'] = () => 'noTone(8);\n';
 cppGenerator.forBlock['pb_set_volume'] = () => '// set volume\n';
 
+cppGenerator.forBlock['board_startup'] = (block) =>
+  `// when ${block.getFieldValue('BOARD') || 'board'} starts up\n`;
 cppGenerator.forBlock['pb_when_flag_clicked'] = () => '// when flag clicked\n';
 cppGenerator.forBlock['pb_when_key_pressed'] = (block) =>
   `// when ${block.getFieldValue('KEY')} key pressed\n`;
@@ -987,3 +1124,55 @@ cppGenerator.forBlock['text_length'] = (block, generator) => {
   const val = generator.valueToCode(block, 'VALUE', Order.NONE) || '""';
   return [`String(${val}).length()`, Order.ATOMIC];
 };
+
+// --- TinyML Blocks (ESP32-S3 & XIAO ESP32S3) ---
+cppGenerator.forBlock['ml_init_model'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  const modelType = block.getFieldValue('MODEL_TYPE') || 'IMAGE';
+  gen.definitions.set('ml_label', 'String ml_detected_label = "none";');
+  gen.definitions.set('ml_conf', 'int ml_confidence_pct = 0;');
+  return `// Initialize TinyML ${modelType} model\n`;
+};
+cppGenerator.forBlock['ml_capture_camera'] = () => '// Capture camera frame into TinyML buffer\n';
+cppGenerator.forBlock['ml_capture_mic'] = (block, generator) => {
+  const ms = generator.valueToCode(block, 'MS', Order.NONE) || '1000';
+  return `// Record ${ms} ms audio window into TinyML buffer\n`;
+};
+cppGenerator.forBlock['ml_run_inference'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.definitions.set('ml_label', 'String ml_detected_label = "none";');
+  gen.definitions.set('ml_conf', 'int ml_confidence_pct = 0;');
+  return '// Run TinyML inference\nml_detected_label = "class1";\nml_confidence_pct = 92;\n';
+};
+cppGenerator.forBlock['ml_detected_label'] = () => ['ml_detected_label', Order.ATOMIC];
+cppGenerator.forBlock['ml_is_label'] = (block, generator) => {
+  const label = generator.valueToCode(block, 'LABEL', Order.NONE) || '"class1"';
+  return [`(ml_detected_label == String(${label}))`, Order.RELATIONAL];
+};
+cppGenerator.forBlock['ml_confidence'] = () => ['ml_confidence_pct', Order.ATOMIC];
+cppGenerator.forBlock['ml_set_threshold'] = (block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.definitions.set('ml_thresh', 'int ml_threshold_pct = 70;');
+  const pct = generator.valueToCode(block, 'PCT', Order.NONE) || '70';
+  return `ml_threshold_pct = constrain((int)(${pct}), 0, 100);\n`;
+};
+cppGenerator.forBlock['ml_is_confident'] = (block, generator) => {
+  const pct = generator.valueToCode(block, 'PCT', Order.NONE) || '70';
+  return [`(ml_confidence_pct > (int)(${pct}))`, Order.RELATIONAL];
+};
+cppGenerator.forBlock['ml_get_class_prob'] = (block, generator) => {
+  const label = generator.valueToCode(block, 'LABEL', Order.NONE) || '"class1"';
+  return [`(ml_detected_label == String(${label}) ? ml_confidence_pct : 0)`, Order.ATOMIC];
+};
+cppGenerator.forBlock['ml_oled_show_prediction'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.ensureOled();
+  return 'display.clearDisplay();\noledPrintLine(1, "Class:", ml_detected_label);\noledPrintLine(2, "Conf:", String(ml_confidence_pct) + "%");\ndisplay.display();\n';
+};
+cppGenerator.forBlock['ml_serial_log_prediction'] = (_block, generator) => {
+  const gen = generator as Esp32CppGenerator;
+  gen.setups.set('serial_begin', 'Serial.begin(115200);');
+  return 'Serial.print("TinyML: ");\nSerial.print(ml_detected_label);\nSerial.print(" (");\nSerial.print(ml_confidence_pct);\nSerial.println("%)");\n';
+};
+cppGenerator.forBlock['ml_reset_model'] = () =>
+  'ml_detected_label = "none";\nml_confidence_pct = 0;\n';

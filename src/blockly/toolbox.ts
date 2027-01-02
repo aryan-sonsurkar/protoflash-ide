@@ -265,6 +265,8 @@ export const ESP32_TOOLBOX = {
       name: 'Sensors (IN)',
       colour: '#10B981',
       contents: [
+        { kind: 'block', type: 'esp32_sensor_print_serial' },
+        { kind: 'block', type: 'esp32_sensor_if_trigger' },
         { kind: 'block', type: 'esp32_sensor_dht22' },
         { kind: 'block', type: 'esp32_sensor_ldr' },
         { kind: 'block', type: 'esp32_sensor_rain' },
@@ -285,6 +287,7 @@ export const ESP32_TOOLBOX = {
       colour: '#F97316',
       contents: [
         { kind: 'block', type: 'esp32_oled_init' },
+        { kind: 'block', type: 'esp32_oled_13_init' },
         { kind: 'block', type: 'esp32_oled_clear' },
         {
           kind: 'block',
@@ -295,13 +298,6 @@ export const ESP32_TOOLBOX = {
           },
         },
         { kind: 'block', type: 'esp32_oled_display' },
-        {
-          kind: 'block',
-          type: 'esp32_actuator_servo',
-          inputs: {
-            ANGLE: { shadow: { type: 'math_number', fields: { NUM: 90 } } },
-          },
-        },
         { kind: 'block', type: 'esp32_external_relay' },
         { kind: 'block', type: 'esp32_actuator_led' },
         {
@@ -311,6 +307,34 @@ export const ESP32_TOOLBOX = {
             R_VAL: { shadow: { type: 'math_number', fields: { NUM: 0 } } },
             G_VAL: { shadow: { type: 'math_number', fields: { NUM: 255 } } },
             B_VAL: { shadow: { type: 'math_number', fields: { NUM: 0 } } },
+          },
+        },
+      ],
+    },
+    {
+      kind: 'category',
+      name: 'Motors',
+      colour: '#EC4899',
+      contents: [
+        {
+          kind: 'block',
+          type: 'esp32_actuator_servo',
+          inputs: {
+            ANGLE: { shadow: { type: 'math_number', fields: { NUM: 90 } } },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'esp32_motor_dc',
+          inputs: {
+            SPEED: { shadow: { type: 'math_number', fields: { NUM: 200 } } },
+          },
+        },
+        {
+          kind: 'block',
+          type: 'esp32_motor_stepper',
+          inputs: {
+            STEPS: { shadow: { type: 'math_number', fields: { NUM: 200 } } },
           },
         },
       ],
@@ -360,6 +384,25 @@ export const ESP32_TOOLBOX = {
           },
         },
         { kind: 'block', type: 'esp32_wifi_is_connected' },
+        {
+          kind: 'block',
+          type: 'esp32_wifi_ap_start',
+          inputs: { SSID: { shadow: { type: 'text', fields: { TEXT: 'ProtoFlash-Demo' } } } },
+        },
+        { kind: 'block', type: 'esp32_wifi_ap_ip' },
+        {
+          kind: 'block',
+          type: 'esp32_webserver_on',
+          inputs: { ROUTE: { shadow: { type: 'text', fields: { TEXT: '/on' } } } },
+        },
+        { kind: 'block', type: 'esp32_webserver_begin' },
+        { kind: 'block', type: 'esp32_webserver_handle' },
+        {
+          kind: 'block',
+          type: 'esp32_ota_begin',
+          inputs: { HOSTNAME: { shadow: { type: 'text', fields: { TEXT: 'protoflash-esp32' } } } },
+        },
+        { kind: 'block', type: 'esp32_ota_handle' },
       ],
     },
     ...MATH_AND_VARS,
@@ -524,6 +567,7 @@ export function getBoardExtensionCategory(board: TargetBoard) {
         name: 'Arduino Uno',
         colour: '#0F766E',
         contents: [
+          { kind: 'block', type: 'board_startup', fields: { BOARD: 'Arduino Uno' } },
           { kind: 'block', type: 'esp32_program' },
           { kind: 'block', type: 'nano_led' },
           { kind: 'block', type: 'nano_buzzer' },
@@ -544,6 +588,7 @@ export function getBoardExtensionCategory(board: TargetBoard) {
         name: 'Arduino Nano',
         colour: '#1D4ED8',
         contents: [
+          { kind: 'block', type: 'board_startup', fields: { BOARD: 'Arduino Nano' } },
           { kind: 'block', type: 'esp32_program' },
           { kind: 'block', type: 'nano_led' },
           { kind: 'block', type: 'nano_buzzer' },
@@ -564,6 +609,7 @@ export function getBoardExtensionCategory(board: TargetBoard) {
         name: 'micro:bit',
         colour: '#6D28D9',
         contents: [
+          { kind: 'block', type: 'board_startup', fields: { BOARD: 'micro:bit' } },
           { kind: 'block', type: 'esp32_program' },
           { kind: 'block', type: 'microbit_show_icon' },
           {
@@ -582,13 +628,13 @@ export function getBoardExtensionCategory(board: TargetBoard) {
           { kind: 'block', type: 'microbit_pin_write_digital' },
         ],
       };
-    case 'xiao-esp32':
+    case 'esp32s3':
       return {
         kind: 'category',
-        name: 'XIAO ESP32',
-        colour: '#EA580C',
+        name: 'ESP32-S3',
+        colour: '#0EA5E9',
         contents: [
-          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'board_startup', fields: { BOARD: 'ESP32-S3' } },
           { kind: 'block', type: 'esp32_pin_mode' },
           { kind: 'block', type: 'esp32_digital_write' },
           { kind: 'block', type: 'esp32_digital_read' },
@@ -607,6 +653,71 @@ export function getBoardExtensionCategory(board: TargetBoard) {
             },
           },
           { kind: 'block', type: 'esp32_wifi_is_connected' },
+          {
+            kind: 'block',
+            type: 'esp32_wifi_ap_start',
+            inputs: { SSID: { shadow: { type: 'text', fields: { TEXT: 'ProtoFlash-Demo' } } } },
+          },
+          { kind: 'block', type: 'esp32_wifi_ap_ip' },
+          {
+            kind: 'block',
+            type: 'esp32_webserver_on',
+            inputs: { ROUTE: { shadow: { type: 'text', fields: { TEXT: '/on' } } } },
+          },
+          { kind: 'block', type: 'esp32_webserver_begin' },
+          { kind: 'block', type: 'esp32_webserver_handle' },
+          {
+            kind: 'block',
+            type: 'esp32_ota_begin',
+            inputs: { HOSTNAME: { shadow: { type: 'text', fields: { TEXT: 'protoflash-esp32' } } } },
+          },
+          { kind: 'block', type: 'esp32_ota_handle' },
+        ],
+      };
+    case 'xiao-esp32':
+      return {
+        kind: 'category',
+        name: 'XIAO ESP32S3',
+        colour: '#EA580C',
+        contents: [
+          { kind: 'block', type: 'board_startup', fields: { BOARD: 'XIAO ESP32S3' } },
+          { kind: 'block', type: 'esp32_pin_mode' },
+          { kind: 'block', type: 'esp32_digital_write' },
+          { kind: 'block', type: 'esp32_digital_read' },
+          { kind: 'block', type: 'esp32_analog_read' },
+          {
+            kind: 'block',
+            type: 'esp32_analog_write',
+            inputs: { VALUE: { shadow: { type: 'math_number', fields: { NUM: 128 } } } },
+          },
+          {
+            kind: 'block',
+            type: 'esp32_wifi_connect',
+            inputs: {
+              SSID: { shadow: { type: 'text', fields: { TEXT: 'MyWiFi' } } },
+              PASSWORD: { shadow: { type: 'text', fields: { TEXT: 'password123' } } },
+            },
+          },
+          { kind: 'block', type: 'esp32_wifi_is_connected' },
+          {
+            kind: 'block',
+            type: 'esp32_wifi_ap_start',
+            inputs: { SSID: { shadow: { type: 'text', fields: { TEXT: 'ProtoFlash-Demo' } } } },
+          },
+          { kind: 'block', type: 'esp32_wifi_ap_ip' },
+          {
+            kind: 'block',
+            type: 'esp32_webserver_on',
+            inputs: { ROUTE: { shadow: { type: 'text', fields: { TEXT: '/on' } } } },
+          },
+          { kind: 'block', type: 'esp32_webserver_begin' },
+          { kind: 'block', type: 'esp32_webserver_handle' },
+          {
+            kind: 'block',
+            type: 'esp32_ota_begin',
+            inputs: { HOSTNAME: { shadow: { type: 'text', fields: { TEXT: 'protoflash-esp32' } } } },
+          },
+          { kind: 'block', type: 'esp32_ota_handle' },
         ],
       };
     case 'esp32':
@@ -616,7 +727,7 @@ export function getBoardExtensionCategory(board: TargetBoard) {
         name: 'ESP32',
         colour: '#FF7700',
         contents: [
-          { kind: 'block', type: 'esp32_program' },
+          { kind: 'block', type: 'board_startup', fields: { BOARD: 'ESP32' } },
           { kind: 'block', type: 'esp32_pin_mode' },
           { kind: 'block', type: 'esp32_digital_write' },
           { kind: 'block', type: 'esp32_digital_read' },
@@ -637,10 +748,70 @@ export function getBoardExtensionCategory(board: TargetBoard) {
             },
           },
           { kind: 'block', type: 'esp32_wifi_is_connected' },
+          {
+            kind: 'block',
+            type: 'esp32_wifi_ap_start',
+            inputs: { SSID: { shadow: { type: 'text', fields: { TEXT: 'ProtoFlash-Demo' } } } },
+          },
+          { kind: 'block', type: 'esp32_wifi_ap_ip' },
+          {
+            kind: 'block',
+            type: 'esp32_webserver_on',
+            inputs: { ROUTE: { shadow: { type: 'text', fields: { TEXT: '/on' } } } },
+          },
+          { kind: 'block', type: 'esp32_webserver_begin' },
+          { kind: 'block', type: 'esp32_webserver_handle' },
+          {
+            kind: 'block',
+            type: 'esp32_ota_begin',
+            inputs: { HOSTNAME: { shadow: { type: 'text', fields: { TEXT: 'protoflash-esp32' } } } },
+          },
+          { kind: 'block', type: 'esp32_ota_handle' },
         ],
       };
   }
 }
+
+export const TINYML_CATEGORY = {
+  kind: 'category',
+  name: 'TinyML (AI)',
+  colour: '#9333EA',
+  contents: [
+    { kind: 'block', type: 'ml_init_model' },
+    {
+      kind: 'block',
+      type: 'ml_set_threshold',
+      inputs: { PCT: { shadow: { type: 'math_number', fields: { NUM: 70 } } } },
+    },
+    { kind: 'block', type: 'ml_capture_camera' },
+    {
+      kind: 'block',
+      type: 'ml_capture_mic',
+      inputs: { MS: { shadow: { type: 'math_number', fields: { NUM: 1000 } } } },
+    },
+    { kind: 'block', type: 'ml_run_inference' },
+    { kind: 'block', type: 'ml_detected_label' },
+    {
+      kind: 'block',
+      type: 'ml_is_label',
+      inputs: { LABEL: { shadow: { type: 'text', fields: { TEXT: 'class1' } } } },
+    },
+    { kind: 'block', type: 'ml_confidence' },
+    {
+      kind: 'block',
+      type: 'ml_is_confident',
+      inputs: { PCT: { shadow: { type: 'math_number', fields: { NUM: 70 } } } },
+    },
+    {
+      kind: 'block',
+      type: 'ml_get_class_prob',
+      inputs: { LABEL: { shadow: { type: 'text', fields: { TEXT: 'class1' } } } },
+    },
+    { kind: 'block', type: 'ml_oled_show_prediction' },
+    { kind: 'block', type: 'ml_serial_log_prediction' },
+    { kind: 'block', type: 'ml_reset_model' },
+  ],
+};
 
 export function getToolboxForTarget(board: TargetBoard) {
   let boardToolbox;
@@ -652,6 +823,7 @@ export function getToolboxForTarget(board: TargetBoard) {
     case 'microbit':
       boardToolbox = MICROBIT_TOOLBOX;
       break;
+    case 'esp32s3':
     case 'xiao-esp32':
       boardToolbox = XIAO_ESP32_TOOLBOX;
       break;
@@ -669,11 +841,15 @@ export function getToolboxForTarget(board: TargetBoard) {
       !['Logic', 'Loops', 'Math', 'Vars'].includes(cat.name || '')
   );
 
+  const mlCategories =
+    board === 'esp32s3' || board === 'xiao-esp32' ? [TINYML_CATEGORY] : [];
+
   return {
     kind: 'categoryToolbox',
     contents: [
       ...PICTOBLOX_DEFAULT_CATEGORIES,
       getBoardExtensionCategory(board),
+      ...mlCategories,
       ...hardwareOnly,
     ],
   };

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ProtoFlash IDE — Software Workspace</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#e2e2eb",
+            "secondary-fixed-dim": "#ffba20",
+            "on-surface-variant": "#e2bfb0",
+            "on-error": "#690005",
+            "on-primary-fixed": "#351000",
+            "inverse-surface": "#e2e2eb",
+            "outline-variant": "#5a4136",
+            "on-tertiary-fixed": "#001d35",
+            "surface-bright": "#373940",
+            "on-secondary-fixed": "#271900",
+            "tertiary": "#9ccaff",
+            "primary-fixed-dim": "#ffb693",
+            "tertiary-fixed": "#d0e4ff",
+            "surface-dim": "#111319",
+            "outline": "#a98a7d",
+            "surface-container-high": "#282a30",
+            "primary-fixed": "#ffdbcc",
+            "primary-container": "#ff6b00",
+            "surface-variant": "#33343b",
+            "on-secondary-container": "#6b4b00",
+            "on-tertiary-fixed-variant": "#00497b",
+            "error-container": "#93000a",
+            "surface": "#111319",
+            "secondary-fixed": "#ffdea8",
+            "background": "#111319",
+            "on-primary-fixed-variant": "#7a3000",
+            "tertiary-container": "#059eff",
+            "on-tertiary": "#003257",
+            "tertiary-fixed-dim": "#9ccaff",
+            "inverse-primary": "#a04100",
+            "on-primary": "#561f00",
+            "error": "#ffb4ab",
+            "surface-tint": "#ffb693",
+            "on-tertiary-container": "#003357",
+            "surface-container-low": "#191b22",
+            "surface-container": "#1e1f26",
+            "secondary-container": "#feb700",
+            "on-secondary-fixed-variant": "#5e4200",
+            "on-secondary": "#412d00",
+            "surface-container-highest": "#33343b",
+            "primary": "#ffb693",
+            "on-background": "#e2e2eb",
+            "inverse-on-surface": "#2e3037",
+            "on-primary-container": "#572000",
+            "secondary": "#ffdb9d",
+            "surface-container-lowest": "#0c0e14",
+            "on-error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "title-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "title-lg": ["Inter"],
+            "label-lg": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-lg": ["15px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "title-sm": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "500" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .run-glow:hover {
+      box-shadow: 0 0 16px rgba(255, 107, 0, 0.35);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #282a30;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5a4136;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md h-screen w-screen overflow-hidden flex flex-col select-none">
+<!-- Top Toolbar -->
+<header class="flex justify-between items-center w-full px-6 h-14 bg-surface-container-low dark:bg-surface-container-low border-b border-outline-variant dark:border-outline-variant shrink-0">
+<!-- Left: Home/Back + Brand + Python Badge -->
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-primary-container transition-all duration-150 ease-in-out font-label-md text-label-md" type="button">
+<span>← Home</span>
+</button>
+<div class="h-4 w-px bg-outline-variant"></div>
+<span class="text-title-lg font-title-lg font-semibold text-on-surface dark:text-on-surface tracking-tight">ProtoFlash IDE</span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary-container/15 border border-primary-container/40 text-secondary-fixed-dim font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+        Python
+      </span>
+</div>
+<!-- Right: Save, Open, Run, Settings -->
+<div class="flex items-center gap-2.5">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface hover:border-primary-container hover:bg-surface-container-high transition-all duration-150 ease-in-out font-title-sm text-title-sm" title="Save File" type="button">
+<span class="material-symbols-outlined" data-icon="save">save</span>
+<span class="hidden sm:inline">Save</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container border border-outline-variant text-on-surface hover:border-primary-container hover:bg-surface-container-high transition-all duration-150 ease-in-out font-title-sm text-title-sm" title="Open File" type="button">
+<span class="material-symbols-outlined" data-icon="folder_open">folder_open</span>
+<span class="hidden sm:inline">Open</span>
+</button>
+<button class="run-glow flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-r from-secondary-container to-primary-container text-on-primary-fixed font-title-sm text-title-sm font-semibold transition-all duration-150 ease-in-out cursor-pointer" id="run-btn" type="button">
+<span class="material-symbols-outlined" data-icon="play_arrow" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+<span>Run</span>
+</button>
+<button class="p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all duration-150 ease-in-out" title="Settings" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace Area -->
+<div class="flex flex-1 min-h-0 overflow-hidden">
+<!-- Left: Minimal File Explorer Sidebar -->
+<aside class="w-56 bg-surface-container-low border-r border-outline-variant flex flex-col shrink-0">
+<div class="px-4 py-3 flex items-center justify-between border-b border-outline-variant/50">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Explorer</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="more_horiz">more_horiz</span>
+</div>
+<div class="p-2 flex flex-col gap-1" id="file-explorer">
+<button class="file-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left border-l-2 border-primary-container bg-surface-container text-on-surface font-label-md text-label-md transition-all duration-150" data-file="main.py" type="button">
+<span class="material-symbols-outlined text-secondary-container" data-icon="code">code</span>
+<span>main.py</span>
+</button>
+<button class="file-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-file="model.py" type="button">
+<span class="material-symbols-outlined text-tertiary" data-icon="code">code</span>
+<span>model.py</span>
+</button>
+<button class="file-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left border-l-2 border-transparent text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-all duration-150" data-file="utils.cpp" type="button">
+<span class="material-symbols-outlined text-primary" data-icon="terminal">terminal</span>
+<span>utils.cpp</span>
+</button>
+</div>
+</aside>
+<!-- Center + Bottom Column -->
+<div class="flex-1 flex flex-col min-w-0 bg-surface-container-lowest">
+<!-- Editor Tab Bar -->
+<div class="h-10 bg-surface-container-low border-b border-outline-variant flex items-center px-2 gap-1 shrink-0">
+<div class="flex items-center gap-2 px-3.5 h-full bg-surface-container-lowest border-t-2 border-primary-container text-on-surface font-label-md text-label-md" id="active-tab">
+<span class="w-2 h-2 rounded-full bg-secondary-container"></span>
+<span id="active-tab-name">main.py</span>
+</div>
+</div>
+<!-- Center: Clean Dark Code Editor -->
+<main class="flex-1 overflow-auto p-4 font-label-md text-label-md leading-6 select-text">
+<div class="flex gap-5 min-w-max">
+<!-- Line Numbers -->
+<div class="flex flex-col text-right text-outline select-none pr-3 border-r border-outline-variant/40" id="line-numbers">
+<span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span>
+</div>
+<!-- Code Content -->
+<pre class="flex-1 text-on-surface m-0" id="code-content"><code><span class="text-primary">import</span> <span class="text-tertiary">numpy</span> <span class="text-primary">as</span> <span class="text-on-surface">np</span>
+<span class="text-primary">from</span> <span class="text-tertiary">model</span> <span class="text-primary">import</span> <span class="text-secondary">TinyClassifier</span>
+
+<span class="text-outline"># Initialize synthetic dataset</span>
+<span class="text-on-surface">X_train</span> = <span class="text-on-surface">np.random.randn(</span><span class="text-secondary-fixed-dim">128</span>, <span class="text-secondary-fixed-dim">16</span><span class="text-on-surface">)</span>
+<span class="text-on-surface">y_train</span> = <span class="text-on-surface">np.random.randint(</span><span class="text-secondary-fixed-dim">0</span>, <span class="text-secondary-fixed-dim">2</span>, <span class="text-secondary-fixed-dim">128</span><span class="text-on-surface">)</span>
+
+<span class="text-primary">def</span> <span class="text-secondary">train_pipeline</span>():
+    <span class="text-on-surface">clf</span> = <span class="text-secondary">TinyClassifier</span>(lr=<span class="text-secondary-fixed-dim">0.01</span>, epochs=<span class="text-secondary-fixed-dim">50</span>)
+    <span class="text-on-surface">print</span>(<span class="text-primary-fixed">"Training tiny classifier..."</span>)
+    <span class="text-on-surface">acc</span> = <span class="text-on-surface">clf.fit(X_train, y_train)</span>
+    <span class="text-on-surface">print</span>(<span class="text-primary-fixed">f"Accuracy: {acc:.1f}%"</span>)
+
+<span class="text-primary">if</span> <span class="text-on-surface">__name__</span> == <span class="text-primary-fixed">"__main__"</span>:
+    <span class="text-secondary">train_pipeline</span>()</code></pre>
+</div>
+</main>
+<!-- Bottom: Terminal Panel -->
+<section class="h-48 bg-surface-container-low border-t border-outline-variant flex flex-col shrink-0">
+<div class="h-9 px-4 border-b border-outline-variant/60 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-container" data-icon="terminal">terminal</span>
+<span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider">Terminal</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">bash • python 3.11</span>
+</div>
+<div class="flex-1 p-4 bg-surface-container-lowest overflow-auto font-label-md text-label-md space-y-1.5 select-text" id="terminal-output">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="text-secondary-container">$</span>
+<span>python main.py</span>
+</div>
+<div class="text-on-surface-variant">Training tiny classifier...</div>
+<div class="text-secondary-fixed-dim font-semibold">Accuracy: 96.4%</div>
+</div>
+</section>
+</div>
+</div>
+<script>
+    const files = {
+      "main.py": {
+        lines: 15,
+        code: `<span class="text-primary">import</span> <span class="text-tertiary">numpy</span> <span class="text-primary">as</span> <span class="text-on-surface">np</span>
+<span class="text-primary">from</span> <span class="text-tertiary">model</span> <span class="text-primary">import</span> <span class="text-secondary">TinyClassifier</span>
+
+<span class="text-outline"># Initialize synthetic dataset</span>
+<span class="text-on-surface">X_train</span> = <span class="text-on-surface">np.random.randn(</span><span class="text-secondary-fixed-dim">128</span>, <span class="text-secondary-fixed-dim">16</span><span class="text-on-surface">)</span>
+<span class="text-on-surface">y_train</span> = <span class="text-on-surface">np.random.randint(</span><span class="text-secondary-fixed-dim">0</span>, <span class="text-secondary-fixed-dim">2</span>, <span class="text-secondary-fixed-dim">128</span><span class="text-on-surface">)</span>
+
+<span class="text-primary">def</span> <span class="text-secondary">train_pipeline</span>():
+    <span class="text-on-surface">clf</span> = <span class="text-secondary">TinyClassifier</span>(lr=<span class="text-secondary-fixed-dim">0.01</span>, epochs=<span class="text-secondary-fixed-dim">50</span>)
+    <span class="text-on-surface">print</span>(<span class="text-primary-fixed">"Training tiny classifier..."</span>)
+    <span class="text-on-surface">acc</span> = <span class="text-on-surface">clf.fit(X_train, y_train)</span>
+    <span class="text-on-surface">print</span>(<span class="text-primary-fixed">f"Accuracy: {acc:.1f}%"</span>)
+
+<span class="text-primary">if</span> <span class="text-on-surface">__name__</span> == <span class="text-primary-fixed">"__main__"</span>:
+    <span class="text-secondary">train_pipeline</span>()`
+      },
+      "model.py": {
+        lines: 10,
+        code: `<span class="text-primary">import</span> <span class="text-tertiary">numpy</span> <span class="text-primary">as</span> <span class="text-on-surface">np</span>
+
+<span class="text-primary">class</span> <span class="text-secondary">TinyClassifier</span>:
+    <span class="text-primary">def</span> <span class="text-secondary">__init__</span>(<span class="text-on-surface">self</span>, lr=<span class="text-secondary-fixed-dim">0.01</span>, epochs=<span class="text-secondary-fixed-dim">50</span>):
+        <span class="text-on-surface">self.lr</span> = lr
+        <span class="text-on-surface">self.epochs</span> = epochs
+
+    <span class="text-primary">def</span> <span class="text-secondary">fit</span>(<span class="text-on-surface">self</span>, X, y):
+        <span class="text-outline"># Simulated gradient descent convergence</span>
+        <span class="text-primary">return</span> <span class="text-secondary-fixed-dim">96.4</span>`
+      },
+      "utils.cpp": {
+        lines: 9,
+        code: `<span class="text-primary">#include</span> <span class="text-primary-fixed">&lt;vector&gt;</span>
+<span class="text-primary">#include</span> <span class="text-primary-fixed">&lt;cmath&gt;</span>
+
+<span class="text-tertiary">float</span> <span class="text-secondary">dot_product</span>(<span class="text-primary">const</span> std::vector&lt;<span class="text-tertiary">float</span>&gt;&amp; a, <span class="text-primary">const</span> std::vector&lt;<span class="text-tertiary">float</span>&gt;&amp; b) {
+    <span class="text-tertiary">float</span> sum = <span class="text-secondary-fixed-dim">0.0f</span>;
+    <span class="text-primary">for</span> (size_t i = <span class="text-secondary-fixed-dim">0</span>; i &lt; a.size(); ++i) {
+        sum += a[i] * b[i];
+    }
+    <span class="text-primary">return</span> sum;
+}`
+      }
+    };
+
+    const fileItems = document.querySelectorAll('.file-item');
+    const activeTabName = document.getElementById('active-tab-name');
+    const codeContent = document.getElementById('code-content');
+    const lineNumbers = document.getElementById('line-numbers');
+    const runBtn = document.getElementById('run-btn');
+    const terminalOutput = document.getElementById('terminal-output');
+
+    fileItems.forEach(item => {
+      item.addEventListener('click', () => {
+        fileItems.forEach(el => {
+          el.classList.remove('border-primary-container', 'bg-surface-container', 'text-on-surface');
+          el.classList.add('border-transparent', 'text-on-surface-variant');
+        });
+        item.classList.remove('border-transparent', 'text-on-surface-variant');
+        item.classList.add('border-primary-container', 'bg-surface-container', 'text-on-surface');
+
+        const fileName = item.getAttribute('data-file');
+        activeTabName.textContent = fileName;
+        const fileData = files[fileName];
+        codeContent.innerHTML = `<code>${fileData.code}</code>`;
+        lineNumbers.innerHTML = Array.from({ length: fileData.lines }, (_, i) => `<span>${i + 1}</span>`).join('');
+      });
+    });
+
+    runBtn.addEventListener('click', () => {
+      terminalOutput.innerHTML = `
+        <div class="flex items-center gap-2 text-on-surface">
+          <span class="text-secondary-container">$</span>
+          <span>python main.py</span>
+        </div>
+        <div class="text-on-surface-variant">Training tiny classifier...</div>
+      `;
+      setTimeout(() => {
+        terminalOutput.innerHTML += `<div class="text-secondary-fixed-dim font-semibold">Accuracy: 96.4%</div>`;
+      }, 350);
+    });
+  </script>
+</body></html>

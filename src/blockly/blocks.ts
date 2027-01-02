@@ -5,7 +5,8 @@ let blocksRegistered = false;
 
 export const BLOCK_BOARD_SUPPORT: Record<string, TargetBoard[]> = {
   // Program root
-  esp32_program: ['esp32', 'xiao-esp32', 'uno', 'nano', 'microbit'],
+  esp32_program: ['esp32', 'xiao-esp32', 'esp32s3', 'uno', 'nano', 'microbit'],
+  board_startup: ['esp32', 'xiao-esp32', 'esp32s3', 'uno', 'nano', 'microbit'],
 
   // ESP32 Onboard & IOT-FUNDA
   esp32_onboard_relay: ['esp32'],
@@ -31,10 +32,15 @@ export const BLOCK_BOARD_SUPPORT: Record<string, TargetBoard[]> = {
   esp32_sensor_button: ['esp32', 'xiao-esp32'],
   esp32_sensor_dht_read: ['esp32', 'xiao-esp32', 'uno', 'nano'],
   esp32_oled_init: ['esp32', 'xiao-esp32'],
+  esp32_oled_13_init: ['esp32', 'esp32s3', 'xiao-esp32'],
   esp32_oled_clear: ['esp32', 'xiao-esp32'],
   esp32_oled_print_line: ['esp32', 'xiao-esp32'],
   esp32_oled_display: ['esp32', 'xiao-esp32'],
-  esp32_actuator_servo: ['esp32', 'xiao-esp32'],
+  esp32_actuator_servo: ['esp32', 'esp32s3', 'xiao-esp32'],
+  esp32_motor_dc: ['esp32', 'esp32s3', 'xiao-esp32', 'uno', 'nano'],
+  esp32_motor_stepper: ['esp32', 'esp32s3', 'xiao-esp32', 'uno', 'nano'],
+  esp32_sensor_print_serial: ['esp32', 'esp32s3', 'xiao-esp32', 'uno', 'nano'],
+  esp32_sensor_if_trigger: ['esp32', 'esp32s3', 'xiao-esp32', 'uno', 'nano'],
   esp32_external_relay: ['esp32', 'xiao-esp32'],
   esp32_actuator_led: ['esp32', 'xiao-esp32'],
   esp32_actuator_rgb_led: ['esp32', 'xiao-esp32'],
@@ -44,8 +50,30 @@ export const BLOCK_BOARD_SUPPORT: Record<string, TargetBoard[]> = {
   esp32_serial_print: ['esp32', 'xiao-esp32', 'uno', 'nano', 'microbit'],
   esp32_serial_available: ['esp32', 'xiao-esp32', 'uno', 'nano'],
   esp32_serial_read_string: ['esp32', 'xiao-esp32', 'uno', 'nano'],
-  esp32_wifi_connect: ['esp32', 'xiao-esp32'],
-  esp32_wifi_is_connected: ['esp32', 'xiao-esp32'],
+  esp32_wifi_connect: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_wifi_is_connected: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_wifi_ap_start: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_wifi_ap_ip: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_webserver_on: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_webserver_begin: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_webserver_handle: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_ota_begin: ['esp32', 'xiao-esp32', 'esp32s3'],
+  esp32_ota_handle: ['esp32', 'xiao-esp32', 'esp32s3'],
+
+  // TinyML (ESP32-S3 & XIAO ESP32S3)
+  ml_init_model: ['xiao-esp32', 'esp32s3'],
+  ml_capture_camera: ['xiao-esp32', 'esp32s3'],
+  ml_capture_mic: ['xiao-esp32', 'esp32s3'],
+  ml_run_inference: ['xiao-esp32', 'esp32s3'],
+  ml_detected_label: ['xiao-esp32', 'esp32s3'],
+  ml_is_label: ['xiao-esp32', 'esp32s3'],
+  ml_confidence: ['xiao-esp32', 'esp32s3'],
+  ml_set_threshold: ['xiao-esp32', 'esp32s3'],
+  ml_is_confident: ['xiao-esp32', 'esp32s3'],
+  ml_get_class_prob: ['xiao-esp32', 'esp32s3'],
+  ml_oled_show_prediction: ['xiao-esp32', 'esp32s3'],
+  ml_serial_log_prediction: ['xiao-esp32', 'esp32s3'],
+  ml_reset_model: ['xiao-esp32', 'esp32s3'],
   esp32_delay_ms: ['esp32', 'xiao-esp32', 'uno', 'nano', 'microbit'],
   esp32_delay_us: ['esp32', 'xiao-esp32', 'uno', 'nano'],
   esp32_millis: ['esp32', 'xiao-esp32', 'uno', 'nano', 'microbit'],
@@ -79,10 +107,23 @@ export const BLOCK_BOARD_SUPPORT: Record<string, TargetBoard[]> = {
   microbit_pin_read_analog: ['microbit'],
 };
 
+let activeBlockTargetBoard: TargetBoard = 'esp32';
+
+export function setActiveBlockTargetBoard(board: TargetBoard): void {
+  activeBlockTargetBoard = board;
+}
+
 const ESP32_DIGITAL_PINS: [string, string][] = [
   ['2 (Status LED)', '2'],
+  ['0', '0'],
+  ['1 (TX0)', '1'],
+  ['3 (RX0)', '3'],
   ['4', '4'],
   ['5', '5'],
+  ['8', '8'],
+  ['9', '9'],
+  ['10', '10'],
+  ['11', '11'],
   ['12', '12'],
   ['13', '13'],
   ['14', '14'],
@@ -99,15 +140,65 @@ const ESP32_DIGITAL_PINS: [string, string][] = [
   ['27', '27'],
   ['32', '32'],
   ['33', '33'],
-  // Seeed XIAO ESP32S3 exposed pins (D0–D10 = GPIO1–10, LED = GPIO21 above)
+  ['34 (Input Only)', '34'],
+  ['35 (Input Only)', '35'],
+  ['36 (VP / Input Only)', '36'],
+  ['39 (VN / Input Only)', '39'],
+];
+
+const ESP32S3_DIGITAL_PINS: [string, string][] = [
+  ['48 (RGB LED)', '48'],
+  ['1', '1'],
+  ['2', '2'],
+  ['3', '3'],
+  ['4', '4'],
+  ['5', '5'],
+  ['6', '6'],
+  ['7', '7'],
+  ['8 (SDA)', '8'],
+  ['9 (SCL)', '9'],
+  ['10', '10'],
+  ['11', '11'],
+  ['12', '12'],
+  ['13', '13'],
+  ['14', '14'],
+  ['15', '15'],
+  ['16', '16'],
+  ['17', '17'],
+  ['18', '18'],
+  ['19', '19'],
+  ['20', '20'],
+  ['21', '21'],
+  ['35', '35'],
+  ['36', '36'],
+  ['37', '37'],
+  ['38', '38'],
+  ['39', '39'],
+  ['40', '40'],
+  ['41', '41'],
+  ['42', '42'],
+  ['43 (TX)', '43'],
+  ['44 (RX)', '44'],
+  ['45', '45'],
+  ['46', '46'],
+  ['47', '47'],
+];
+
+const XIAO_DIGITAL_PINS: [string, string][] = [
+  ['21 (Built-in LED)', '21'],
   ['1 (XIAO D0/A0)', '1'],
+  ['2 (XIAO D1/A1)', '2'],
   ['3 (XIAO D2/A2)', '3'],
-  ['6 (XIAO D5/A5)', '6'],
-  ['7 (XIAO D6)', '7'],
-  ['8 (XIAO D7)', '8'],
-  ['9 (XIAO D8)', '9'],
-  ['10 (XIAO D9)', '10'],
-  ['11 (XIAO D10)', '11'],
+  ['4 (XIAO D3/A3)', '4'],
+  ['5 (XIAO D4/A4/SDA)', '5'],
+  ['6 (XIAO D5/A5/SCL)', '6'],
+  ['7 (XIAO D6/TX)', '7'],
+  ['8 (XIAO D7/RX)', '8'],
+  ['9 (XIAO D8/SCK)', '9'],
+  ['10 (XIAO D9/MISO)', '10'],
+  ['11 (XIAO D10/MOSI)', '11'],
+  ['43 (TX)', '43'],
+  ['44 (RX)', '44'],
 ];
 
 const ESP32_ADC_PINS: [string, string][] = [
@@ -117,16 +208,47 @@ const ESP32_ADC_PINS: [string, string][] = [
   ['33 (ADC1_5)', '33'],
   ['36 (VP / ADC1_0)', '36'],
   ['39 (VN / ADC1_3)', '39'],
-  // Seeed XIAO ESP32S3 analog pins A0–A5 = GPIO1–6
+  ['0 (ADC2_1)', '0'],
+  ['2 (ADC2_2)', '2'],
+  ['4 (ADC2_0)', '4'],
+  ['12 (ADC2_5)', '12'],
+  ['13 (ADC2_4)', '13'],
+  ['14 (ADC2_6)', '14'],
+  ['15 (ADC2_3)', '15'],
+  ['25 (ADC2_8)', '25'],
+  ['26 (ADC2_9)', '26'],
+  ['27 (ADC2_7)', '27'],
+];
+
+const ESP32S3_ADC_PINS: [string, string][] = [
+  ['1 (ADC1_0)', '1'],
+  ['2 (ADC1_1)', '2'],
+  ['3 (ADC1_2)', '3'],
+  ['4 (ADC1_3)', '4'],
+  ['5 (ADC1_4)', '5'],
+  ['6 (ADC1_5)', '6'],
+  ['7 (ADC1_6)', '7'],
+  ['8 (ADC1_7)', '8'],
+  ['9 (ADC1_8)', '9'],
+  ['10 (ADC1_9)', '10'],
+];
+
+const XIAO_ADC_PINS: [string, string][] = [
   ['1 (XIAO A0)', '1'],
   ['2 (XIAO A1)', '2'],
   ['3 (XIAO A2)', '3'],
   ['4 (XIAO A3)', '4'],
   ['5 (XIAO A4)', '5'],
   ['6 (XIAO A5)', '6'],
+  ['7 (XIAO A6)', '7'],
+  ['8 (XIAO A7)', '8'],
+  ['9 (XIAO A8)', '9'],
+  ['10 (XIAO A9)', '10'],
 ];
 
 const NANO_DIGITAL_PINS: [string, string][] = [
+  ['D0 (RX)', '0'],
+  ['D1 (TX)', '1'],
   ['D2', '2'],
   ['D3 (PWM)', '3'],
   ['D4', '4'],
@@ -139,6 +261,21 @@ const NANO_DIGITAL_PINS: [string, string][] = [
   ['D11 (PWM)', '11'],
   ['D12', '12'],
   ['D13 (LED)', '13'],
+  ['A0 (D14)', 'A0'],
+  ['A1 (D15)', 'A1'],
+  ['A2 (D16)', 'A2'],
+  ['A3 (D17)', 'A3'],
+  ['A4 (D18/SDA)', 'A4'],
+  ['A5 (D19/SCL)', 'A5'],
+];
+
+const UNO_ANALOG_PINS: [string, string][] = [
+  ['A0', 'A0'],
+  ['A1', 'A1'],
+  ['A2', 'A2'],
+  ['A3', 'A3'],
+  ['A4 (SDA)', 'A4'],
+  ['A5 (SCL)', 'A5'],
 ];
 
 const NANO_PWM_PINS: [string, string][] = [
@@ -157,9 +294,39 @@ const NANO_ANALOG_PINS: [string, string][] = [
   ['A3', 'A3'],
   ['A4 (SDA)', 'A4'],
   ['A5 (SCL)', 'A5'],
-  ['A6', 'A6'],
-  ['A7', 'A7'],
+  ['A6 (Nano Analog)', 'A6'],
+  ['A7 (Nano Analog)', 'A7'],
 ];
+
+function getDigitalPinsForActiveBoard(): [string, string][] {
+  if (activeBlockTargetBoard === 'xiao-esp32') return XIAO_DIGITAL_PINS;
+  if (activeBlockTargetBoard === 'esp32s3') return ESP32S3_DIGITAL_PINS;
+  if (activeBlockTargetBoard === 'uno' || activeBlockTargetBoard === 'nano') return NANO_DIGITAL_PINS;
+  return ESP32_DIGITAL_PINS;
+}
+
+function getAdcPinsForActiveBoard(): [string, string][] {
+  if (activeBlockTargetBoard === 'xiao-esp32') return XIAO_ADC_PINS;
+  if (activeBlockTargetBoard === 'esp32s3') return ESP32S3_ADC_PINS;
+  if (activeBlockTargetBoard === 'uno') return UNO_ANALOG_PINS;
+  if (activeBlockTargetBoard === 'nano') return NANO_ANALOG_PINS;
+  return ESP32_ADC_PINS;
+}
+
+const dynamicDigitalPins = (defaultPin?: string) => (): [string, string][] => {
+  const base = getDigitalPinsForActiveBoard();
+  return defaultPin ? pinOptionsWithDefault(base, defaultPin) : base;
+};
+
+const dynamicAdcPins = (defaultPin?: string) => (): [string, string][] => {
+  const base = getAdcPinsForActiveBoard();
+  return defaultPin ? pinOptionsWithDefault(base, defaultPin) : base;
+};
+
+const dynamicNanoAnalogPins = (defaultPin?: string) => (): [string, string][] => {
+  const base = activeBlockTargetBoard === 'uno' ? UNO_ANALOG_PINS : NANO_ANALOG_PINS;
+  return defaultPin ? pinOptionsWithDefault(base, defaultPin) : base;
+};
 
 const MICROBIT_EDGE_PINS: [string, string][] = [
   ['P0', '0'],
@@ -186,12 +353,13 @@ export function registerProtoFlashBlocks(): void {
     // Program root block
     {
       type: 'esp32_program',
-      message0: 'Program %1 setup (runs once) %2 loop (runs forever) %3',
-      args0: [
-        { type: 'input_dummy' },
-        { type: 'input_statement', name: 'SETUP' },
-        { type: 'input_statement', name: 'LOOP' },
-      ],
+      message0: 'Program',
+      message1: 'setup (runs once) %1',
+      args1: [{ type: 'input_statement', name: 'SETUP' }],
+      message2: 'loop (runs forever) %1',
+      args2: [{ type: 'input_statement', name: 'LOOP' }],
+      inputsInline: false,
+      previousStatement: null,
       colour: '#FF7700',
       tooltip: 'Main program structure with setup() and loop().',
       helpUrl: '',
@@ -205,7 +373,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '26'),
+          options: dynamicDigitalPins('26'),
         },
         {
           type: 'field_dropdown',
@@ -228,7 +396,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '25'),
+          options: dynamicDigitalPins('25'),
         },
         {
           type: 'field_dropdown',
@@ -252,7 +420,7 @@ export function registerProtoFlashBlocks(): void {
       type: 'esp32_pin_mode',
       message0: 'set pin %1 mode %2',
       args0: [
-        { type: 'field_dropdown', name: 'PIN', options: ESP32_DIGITAL_PINS },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins() },
         {
           type: 'field_dropdown',
           name: 'MODE',
@@ -272,7 +440,7 @@ export function registerProtoFlashBlocks(): void {
       type: 'esp32_digital_write',
       message0: 'digital write pin %1 to %2',
       args0: [
-        { type: 'field_dropdown', name: 'PIN', options: ESP32_DIGITAL_PINS },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins() },
         {
           type: 'field_dropdown',
           name: 'STATE',
@@ -290,7 +458,7 @@ export function registerProtoFlashBlocks(): void {
     {
       type: 'esp32_digital_read',
       message0: 'digital read pin %1',
-      args0: [{ type: 'field_dropdown', name: 'PIN', options: ESP32_DIGITAL_PINS }],
+      args0: [{ type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins() }],
       output: 'Boolean',
       colour: '#0EA5E9',
       tooltip: 'Read digital state (HIGH/LOW) from a GPIO pin.',
@@ -298,7 +466,7 @@ export function registerProtoFlashBlocks(): void {
     {
       type: 'esp32_analog_read',
       message0: 'analog read (ADC) pin %1',
-      args0: [{ type: 'field_dropdown', name: 'PIN', options: ESP32_ADC_PINS }],
+      args0: [{ type: 'field_dropdown', name: 'PIN', options: dynamicAdcPins() }],
       output: 'Number',
       colour: '#0EA5E9',
       tooltip: 'Read 12-bit analog value (0-4095) from an ESP32 ADC1 pin.',
@@ -307,7 +475,7 @@ export function registerProtoFlashBlocks(): void {
       type: 'esp32_analog_write',
       message0: 'PWM write pin %1 duty %2 (0-255)',
       args0: [
-        { type: 'field_dropdown', name: 'PIN', options: ESP32_DIGITAL_PINS },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins() },
         { type: 'input_value', name: 'VALUE', check: 'Number' },
       ],
       previousStatement: null,
@@ -367,7 +535,7 @@ export function registerProtoFlashBlocks(): void {
     {
       type: 'nano_analog_read',
       message0: 'Nano analog read pin %1 (0-1023)',
-      args0: [{ type: 'field_dropdown', name: 'PIN', options: NANO_ANALOG_PINS }],
+      args0: [{ type: 'field_dropdown', name: 'PIN', options: dynamicNanoAnalogPins() }],
       output: 'Number',
       colour: '#0EA5E9',
       tooltip: 'Read 10-bit analog value (0-1023) from an Arduino Nano analog pin.',
@@ -398,7 +566,7 @@ export function registerProtoFlashBlocks(): void {
     {
       type: 'nano_soil',
       message0: 'Nano Soil Moisture (%) on %1',
-      args0: [{ type: 'field_dropdown', name: 'PIN', options: pinOptionsWithDefault(NANO_ANALOG_PINS, 'A0') }],
+      args0: [{ type: 'field_dropdown', name: 'PIN', options: dynamicNanoAnalogPins('A0') }],
       output: 'Number',
       colour: '#10B981',
       tooltip: 'Read soil moisture percentage (0-100%) on Arduino Nano.',
@@ -406,7 +574,7 @@ export function registerProtoFlashBlocks(): void {
     {
       type: 'nano_ldr',
       message0: 'Nano LDR Light on %1 (0-1023)',
-      args0: [{ type: 'field_dropdown', name: 'PIN', options: pinOptionsWithDefault(NANO_ANALOG_PINS, 'A1') }],
+      args0: [{ type: 'field_dropdown', name: 'PIN', options: dynamicNanoAnalogPins('A1') }],
       output: 'Number',
       colour: '#10B981',
       tooltip: 'Read LDR light level (0-1023) on Arduino Nano.',
@@ -633,7 +801,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '4'),
+          options: dynamicDigitalPins('4'),
         },
         {
           type: 'field_dropdown',
@@ -655,7 +823,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_ADC_PINS, '34'),
+          options: dynamicAdcPins('34'),
         },
       ],
       output: 'Number',
@@ -669,7 +837,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_ADC_PINS, '35'),
+          options: dynamicAdcPins('35'),
         },
       ],
       output: 'Number',
@@ -683,7 +851,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_ADC_PINS, '32'),
+          options: dynamicAdcPins('32'),
         },
       ],
       output: 'Number',
@@ -697,7 +865,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_ADC_PINS, '33'),
+          options: dynamicAdcPins('33'),
         },
       ],
       output: 'Number',
@@ -711,7 +879,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_ADC_PINS, '36'),
+          options: dynamicAdcPins('36'),
         },
       ],
       output: 'Number',
@@ -725,7 +893,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_ADC_PINS, '39'),
+          options: dynamicAdcPins('39'),
         },
       ],
       output: 'Number',
@@ -739,7 +907,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '13'),
+          options: dynamicDigitalPins('13'),
         },
       ],
       output: 'Boolean',
@@ -753,7 +921,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '14'),
+          options: dynamicDigitalPins('14'),
         },
         {
           type: 'field_dropdown',
@@ -775,7 +943,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '15'),
+          options: dynamicDigitalPins('15'),
         },
         {
           type: 'field_dropdown',
@@ -797,7 +965,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '27'),
+          options: dynamicDigitalPins('27'),
         },
         {
           type: 'field_dropdown',
@@ -819,12 +987,12 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'TRIG',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '5'),
+          options: dynamicDigitalPins('5'),
         },
         {
           type: 'field_dropdown',
           name: 'ECHO',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '18'),
+          options: dynamicDigitalPins('18'),
         },
       ],
       output: 'Number',
@@ -834,7 +1002,7 @@ export function registerProtoFlashBlocks(): void {
     {
       type: 'esp32_sensor_potentiometer',
       message0: 'read potentiometer on pin %1',
-      args0: [{ type: 'field_dropdown', name: 'PIN', options: ESP32_ADC_PINS }],
+      args0: [{ type: 'field_dropdown', name: 'PIN', options: dynamicAdcPins() }],
       output: 'Number',
       colour: '#10B981',
       tooltip: 'Read analog potentiometer value (0-4095).',
@@ -843,7 +1011,7 @@ export function registerProtoFlashBlocks(): void {
       type: 'esp32_sensor_button',
       message0: 'button on pin %1 is pressed (active %2)',
       args0: [
-        { type: 'field_dropdown', name: 'PIN', options: ESP32_DIGITAL_PINS },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins() },
         {
           type: 'field_dropdown',
           name: 'ACTIVE',
@@ -872,7 +1040,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '4'),
+          options: dynamicDigitalPins('4'),
         },
         {
           type: 'field_dropdown',
@@ -887,6 +1055,56 @@ export function registerProtoFlashBlocks(): void {
       colour: '#10B981',
       tooltip: 'Read temperature or humidity from a DHT11/DHT22 sensor.',
     },
+    {
+      type: 'esp32_sensor_print_serial',
+      message0: 'read %1 on pin %2 & print to Serial',
+      args0: [
+        {
+          type: 'field_dropdown',
+          name: 'SENSOR',
+          options: [
+            ['LDR Light', 'LDR'],
+            ['Soil Moisture', 'SOIL'],
+            ['Rain Sensor', 'RAIN'],
+            ['MQ135 Air Quality', 'MQ135'],
+            ['MQ2 Gas', 'MQ2'],
+            ['Potentiometer', 'POT'],
+            ['PIR Motion', 'PIR'],
+            ['IR Obstacle', 'IR'],
+            ['Flame Sensor', 'FLAME'],
+          ],
+        },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins('34') },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#10B981',
+      tooltip: 'Attachable block: reads the sensor and prints its value to Serial Monitor.',
+    },
+    {
+      type: 'esp32_sensor_if_trigger',
+      message0: 'if %1 on pin %2 detected %3 %4',
+      args0: [
+        {
+          type: 'field_dropdown',
+          name: 'SENSOR',
+          options: [
+            ['PIR Motion (HIGH)', 'HIGH'],
+            ['IR Obstacle (LOW)', 'LOW'],
+            ['Flame (LOW)', 'LOW'],
+            ['Button (LOW)', 'LOW'],
+            ['Sound Trigger (HIGH)', 'HIGH'],
+          ],
+        },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins('13') },
+        { type: 'input_dummy' },
+        { type: 'input_statement', name: 'DO' },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#10B981',
+      tooltip: 'Attachable sensor block: runs the inner blocks when the sensor triggers.',
+    },
 
     // --- ESP32 Actuators (OUT) ---
     {
@@ -896,6 +1114,51 @@ export function registerProtoFlashBlocks(): void {
       nextStatement: null,
       colour: '#F97316',
       tooltip: 'Initialize the 128x64 I2C SSD1306 OLED display (SDA=21, SCL=22).',
+    },
+    {
+      type: 'esp32_oled_13_init',
+      message0: 'OLED 1.3" I2C Init (SH1106 0x3C)',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#F97316',
+      tooltip: 'Initialize the 1.3" 128x64 I2C SH1106 OLED display (SDA=21, SCL=22).',
+    },
+    {
+      type: 'esp32_motor_dc',
+      message0: 'DC Motor IN1 %1 IN2 %2 %3 speed %4',
+      args0: [
+        { type: 'field_dropdown', name: 'IN1', options: dynamicDigitalPins('12') },
+        { type: 'field_dropdown', name: 'IN2', options: dynamicDigitalPins('14') },
+        {
+          type: 'field_dropdown',
+          name: 'DIR',
+          options: [
+            ['Forward', 'FWD'],
+            ['Backward', 'BWD'],
+            ['Stop', 'STOP'],
+          ],
+        },
+        { type: 'input_value', name: 'SPEED', check: 'Number' },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#F97316',
+      tooltip: 'Drive a DC motor (L298N / L293D) forward, backward, or stop with PWM speed (0-255).',
+    },
+    {
+      type: 'esp32_motor_stepper',
+      message0: 'Stepper pins %1 %2 %3 %4 steps %5',
+      args0: [
+        { type: 'field_dropdown', name: 'P1', options: dynamicDigitalPins('14') },
+        { type: 'field_dropdown', name: 'P2', options: dynamicDigitalPins('27') },
+        { type: 'field_dropdown', name: 'P3', options: dynamicDigitalPins('26') },
+        { type: 'field_dropdown', name: 'P4', options: dynamicDigitalPins('25') },
+        { type: 'input_value', name: 'STEPS', check: 'Number' },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#F97316',
+      tooltip: 'Rotate a 4-wire stepper motor (28BYJ-48 / NEMA17) by N steps.',
     },
     {
       type: 'esp32_oled_clear',
@@ -942,7 +1205,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '19'),
+          options: dynamicDigitalPins('19'),
         },
         { type: 'input_value', name: 'ANGLE', check: 'Number' },
       ],
@@ -958,7 +1221,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '23'),
+          options: dynamicDigitalPins('23'),
         },
         {
           type: 'field_dropdown',
@@ -978,7 +1241,7 @@ export function registerProtoFlashBlocks(): void {
       type: 'esp32_actuator_led',
       message0: 'LED on pin %1 %2',
       args0: [
-        { type: 'field_dropdown', name: 'PIN', options: ESP32_DIGITAL_PINS },
+        { type: 'field_dropdown', name: 'PIN', options: dynamicDigitalPins() },
         {
           type: 'field_dropdown',
           name: 'STATE',
@@ -1000,17 +1263,17 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'R_PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '16'),
+          options: dynamicDigitalPins('16'),
         },
         {
           type: 'field_dropdown',
           name: 'G_PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '17'),
+          options: dynamicDigitalPins('17'),
         },
         {
           type: 'field_dropdown',
           name: 'B_PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '23'),
+          options: dynamicDigitalPins('23'),
         },
         { type: 'input_value', name: 'R_VAL', check: 'Number' },
         { type: 'input_value', name: 'G_VAL', check: 'Number' },
@@ -1028,7 +1291,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '25'),
+          options: dynamicDigitalPins('25'),
         },
         { type: 'input_value', name: 'FREQ', check: 'Number' },
         { type: 'input_value', name: 'DURATION', check: 'Number' },
@@ -1045,7 +1308,7 @@ export function registerProtoFlashBlocks(): void {
         {
           type: 'field_dropdown',
           name: 'PIN',
-          options: pinOptionsWithDefault(ESP32_DIGITAL_PINS, '26'),
+          options: dynamicDigitalPins('26'),
         },
         {
           type: 'field_dropdown',
@@ -1133,6 +1396,68 @@ export function registerProtoFlashBlocks(): void {
       output: 'Boolean',
       colour: '#8B5CF6',
       tooltip: 'Returns true when WiFi.status() == WL_CONNECTED.',
+    },
+    {
+      type: 'esp32_wifi_ap_start',
+      message0: 'start Wi-Fi AP SSID %1',
+      args0: [{ type: 'input_value', name: 'SSID', check: 'String' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8B5CF6',
+      tooltip: 'Start an open Wi-Fi Access Point on the ESP32 and print its IP to Serial.',
+    },
+    {
+      type: 'esp32_wifi_ap_ip',
+      message0: 'Wi-Fi AP IP address',
+      output: 'String',
+      colour: '#8B5CF6',
+      tooltip: 'Returns the ESP32 Access Point IP address (e.g. 192.168.4.1).',
+    },
+    {
+      type: 'esp32_webserver_on',
+      message0: 'when WebServer route %1 requested %2 %3',
+      args0: [
+        { type: 'input_value', name: 'ROUTE', check: 'String' },
+        { type: 'input_dummy' },
+        { type: 'input_statement', name: 'DO' },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8B5CF6',
+      tooltip: 'Register an HTTP GET route handler on port 80 (put inside setup).',
+    },
+    {
+      type: 'esp32_webserver_begin',
+      message0: 'start WebServer on port 80',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8B5CF6',
+      tooltip: 'Start the ESP32 HTTP WebServer after registering routes (put inside setup).',
+    },
+    {
+      type: 'esp32_webserver_handle',
+      message0: 'handle WebServer requests',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8B5CF6',
+      tooltip: 'Process incoming HTTP client requests (put inside loop).',
+    },
+    {
+      type: 'esp32_ota_begin',
+      message0: 'enable Wi-Fi OTA hostname %1',
+      args0: [{ type: 'input_value', name: 'HOSTNAME', check: 'String' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8B5CF6',
+      tooltip: 'Enable wireless ArduinoOTA updates on port 3232 (put inside setup after Wi-Fi connects).',
+    },
+    {
+      type: 'esp32_ota_handle',
+      message0: 'handle Wi-Fi OTA',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#8B5CF6',
+      tooltip: 'Listen for incoming wireless OTA flashes (put inside loop).',
     },
 
     // --- Timing ---
@@ -1363,6 +1688,27 @@ export function registerProtoFlashBlocks(): void {
 
     // --- PictoBlox Default Blocks: Events ---
     {
+      type: 'board_startup',
+      message0: 'when %1 starts up',
+      args0: [
+        {
+          type: 'field_dropdown',
+          name: 'BOARD',
+          options: [
+            ['ESP32', 'ESP32'],
+            ['ESP32-S3', 'ESP32-S3'],
+            ['XIAO ESP32S3', 'XIAO ESP32S3'],
+            ['Arduino Uno', 'Arduino Uno'],
+            ['Arduino Nano', 'Arduino Nano'],
+            ['micro:bit', 'micro:bit'],
+          ],
+        },
+      ],
+      nextStatement: null,
+      colour: '#334155',
+      tooltip: 'Runs when the selected board powers on.',
+    },
+    {
       type: 'pb_when_flag_clicked',
       message0: 'when ⚑ clicked',
       nextStatement: null,
@@ -1488,6 +1834,123 @@ export function registerProtoFlashBlocks(): void {
       previousStatement: null,
       nextStatement: null,
       colour: '#5CB1D6',
+    },
+
+    // --- TinyML Blocks (ESP32-S3 & XIAO ESP32S3) ---
+    {
+      type: 'ml_init_model',
+      message0: 'load TinyML %1 model',
+      args0: [
+        {
+          type: 'field_dropdown',
+          name: 'MODEL_TYPE',
+          options: [
+            ['Image Classifier', 'IMAGE'],
+            ['Audio / Keyword', 'AUDIO'],
+            ['Motion / Gesture', 'MOTION'],
+          ],
+        },
+      ],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Initialize the TinyML model on ESP32-S3 / XIAO ESP32S3.',
+    },
+    {
+      type: 'ml_capture_camera',
+      message0: 'capture camera frame',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Capture a frame from the onboard/connected camera.',
+    },
+    {
+      type: 'ml_capture_mic',
+      message0: 'record audio sample (%1 ms)',
+      args0: [{ type: 'input_value', name: 'MS', check: 'Number' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Record an audio window from the PDM/I2S microphone.',
+    },
+    {
+      type: 'ml_run_inference',
+      message0: 'run TinyML prediction',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Run inference on the loaded TinyML model.',
+    },
+    {
+      type: 'ml_detected_label',
+      message0: 'detected class label',
+      output: 'String',
+      colour: '#9333EA',
+      tooltip: 'Returns the top predicted class label.',
+    },
+    {
+      type: 'ml_is_label',
+      message0: 'detected class is %1 ?',
+      args0: [{ type: 'input_value', name: 'LABEL', check: 'String' }],
+      output: 'Boolean',
+      colour: '#9333EA',
+      tooltip: 'True if the predicted class matches the given label.',
+    },
+    {
+      type: 'ml_confidence',
+      message0: 'prediction confidence (%)',
+      output: 'Number',
+      colour: '#9333EA',
+      tooltip: 'Returns confidence percentage (0-100) of the top prediction.',
+    },
+    {
+      type: 'ml_set_threshold',
+      message0: 'set confidence threshold to %1 %%',
+      args0: [{ type: 'input_value', name: 'PCT', check: 'Number' }],
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Ignore predictions below this confidence percentage.',
+    },
+    {
+      type: 'ml_is_confident',
+      message0: 'confidence > %1 %% ?',
+      args0: [{ type: 'input_value', name: 'PCT', check: 'Number' }],
+      output: 'Boolean',
+      colour: '#9333EA',
+      tooltip: 'True when the prediction confidence is above the given percentage.',
+    },
+    {
+      type: 'ml_get_class_prob',
+      message0: 'probability of class %1 (%%)',
+      args0: [{ type: 'input_value', name: 'LABEL', check: 'String' }],
+      output: 'Number',
+      colour: '#9333EA',
+      tooltip: 'Returns the confidence percentage (0-100) for a specific class.',
+    },
+    {
+      type: 'ml_oled_show_prediction',
+      message0: 'show TinyML prediction on OLED',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Display the detected class and confidence on the OLED screen.',
+    },
+    {
+      type: 'ml_serial_log_prediction',
+      message0: 'print TinyML prediction to Serial',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Print the detected class label and confidence % to Serial Monitor.',
+    },
+    {
+      type: 'ml_reset_model',
+      message0: 'clear TinyML prediction',
+      previousStatement: null,
+      nextStatement: null,
+      colour: '#9333EA',
+      tooltip: 'Reset the last detected class and confidence back to zero.',
     },
   ]);
 }

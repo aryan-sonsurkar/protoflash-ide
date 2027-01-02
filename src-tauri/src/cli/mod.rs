@@ -630,6 +630,24 @@ pub async fn upload_sketch(
             format!("Step 2/2: Flashing to {} on {}...", fqbn, port),
         );
 
+        // Pre-flush stale serial noise & pulse DTR/RTS bootloader sequence on ESP32 USB ports
+        if fqbn.contains("esp32") && !port.contains('.') {
+            if let Ok(mut sp) = serialport::new(&port, 115200)
+                .timeout(std::time::Duration::from_millis(50))
+                .open()
+            {
+                let _ = sp.clear(serialport::ClearBuffer::All);
+                let _ = sp.write_data_terminal_ready(false);
+                let _ = sp.write_request_to_send(true);
+                std::thread::sleep(std::time::Duration::from_millis(80));
+                let _ = sp.write_data_terminal_ready(true);
+                let _ = sp.write_request_to_send(false);
+                std::thread::sleep(std::time::Duration::from_millis(50));
+                let _ = sp.write_data_terminal_ready(false);
+                let _ = sp.clear(serialport::ClearBuffer::All);
+            }
+        }
+
         let upload_res = run_streaming_command(
             &app,
             &cli_path,
